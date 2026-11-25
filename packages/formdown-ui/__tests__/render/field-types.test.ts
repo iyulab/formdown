@@ -43,6 +43,20 @@ test('a switch reports a boolean, like a single checkbox, and its state is the c
   expect(ui.data).toEqual({ notify: false })
 })
 
+test('a select without a value starts with nothing chosen, and stays so while other fields change', async () => {
+  // A browser selects the first option of a single select by default; a value no one picked must not reach the data.
+  const ui = await mount('@kind(분류): [select options="A,B"]\n@note(메모): [text]')
+  const select = ui.shadowRoot!.querySelector<HTMLSelectElement>('select[name="kind"]')!
+  expect(select.selectedIndex).toBe(-1)
+  expect(ui.data.kind ?? '').toBe('')
+  const note = ui.shadowRoot!.querySelector<HTMLInputElement>('input[name="note"]')!
+  note.value = 'x'
+  note.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
+  await tick()
+  expect(select.selectedIndex).toBe(-1)
+  expect(ui.data.kind ?? '').toBe('')
+})
+
 test('a switch shows the value it is given', async () => {
   const ui = document.createElement('formdown-ui') as Ui
   ui.content = '@notify: c[switch]'
