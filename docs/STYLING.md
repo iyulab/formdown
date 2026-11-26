@@ -44,6 +44,7 @@ formdown-ui {
   --formdown-text-primary: #1f2937;      /* Primary text color */
   --formdown-text-secondary: #64748b;    /* Secondary/muted text */
   --formdown-border-color: #e2e8f0;      /* Border color */
+  --formdown-input-border-color: var(--formdown-border-color); /* A field's outline — give it 3:1 against the background (WCAG 1.4.11) */
   --formdown-accent-color: #3b82f6;      /* Accent/brand color */
 
   /* Semantic Colors */

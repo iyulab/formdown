@@ -2,6 +2,12 @@
 
 All notable changes to the `@formdown/*` packages. The packages share one version.
 
+## Unreleased
+
+### Added
+
+- `--formdown-input-border-color` outlines a field (input, select, textarea and an inline field) apart from `--formdown-border-color`, which also draws sections, tables, code blocks and a long select's list. A non-text contrast of 3:1 against the form's background (WCAG 1.4.11) is asked of a field's outline, not of a section's line, and one color could not be both. Unset, a field's outline follows `--formdown-border-color` as before.
+
 ## 0.28.0
 
 ### Added

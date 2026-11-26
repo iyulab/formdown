@@ -40,6 +40,7 @@ formdown-ui {
   --formdown-text-primary: #1f2937;
   --formdown-text-secondary: #64748b;
   --formdown-border-color: #e2e8f0;
+  --formdown-input-border-color: var(--formdown-border-color); /* a field's outline — 3:1 against the background */
   --formdown-accent-color: #3b82f6;
 
   /* Semantic Colors */

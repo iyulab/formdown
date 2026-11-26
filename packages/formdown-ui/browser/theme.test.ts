@@ -34,6 +34,13 @@ describe('theme properties', () => {
     expect(getComputedStyle(input(ui)).borderTopColor).to.equal('rgb(55, 65, 81)')
   })
 
+  it('outline a field with the input border color, apart from sections and tables', async () => {
+    document.documentElement.style.setProperty('--formdown-border-color', 'rgb(226, 222, 213)')
+    document.documentElement.style.setProperty('--formdown-input-border-color', 'rgb(131, 127, 119)')
+    const ui = await mount()
+    expect(getComputedStyle(input(ui)).borderTopColor).to.equal('rgb(131, 127, 119)')
+  })
+
   it('set on the element win over an ancestor', async () => {
     document.documentElement.style.setProperty('--formdown-bg-primary', 'rgb(17, 24, 39)')
     const ui = await mount()

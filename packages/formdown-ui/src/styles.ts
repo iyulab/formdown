@@ -76,7 +76,7 @@ export const formdownStyles = css`
     width: 100%;
     max-width: 100%;
     padding: var(--formdown-input-padding-y, 0.75rem) var(--formdown-input-padding-x, 0.75rem);
-    border: var(--formdown-input-border-width, 1px) solid var(--formdown-border-color, #e2e8f0);
+    border: var(--formdown-input-border-width, 1px) solid var(--formdown-input-border-color, var(--formdown-border-color, #e2e8f0));
     border-radius: var(--formdown-input-border-radius, 0.5rem);
     font-size: var(--formdown-font-size-base, 1rem);
     font-family: inherit;
@@ -321,7 +321,7 @@ export const formdownStyles = css`
   }
 
   [contenteditable="true"]:not(textarea) {
-    border: 1px solid var(--formdown-border-color, #e2e8f0);
+    border: 1px solid var(--formdown-input-border-color, var(--formdown-border-color, #e2e8f0));
     background-color: var(--formdown-bg-secondary, #f8fafc);
     border-radius: 0.25rem;
     padding: 0.125rem 0.5rem;
@@ -348,7 +348,7 @@ export const formdownStyles = css`
 
   [contenteditable="true"]:not(textarea):not(:empty) {
     background-color: var(--formdown-bg-primary, #ffffff);
-    border-color: var(--formdown-border-color, #e2e8f0);
+    border-color: var(--formdown-input-border-color, var(--formdown-border-color, #e2e8f0));
     font-weight: var(--formdown-font-weight-normal, 400);
   }
 
