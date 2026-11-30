@@ -2,6 +2,12 @@
 
 All notable changes to the `@formdown/*` packages. The packages share one version.
 
+## Unreleased
+
+### Fixed
+
+- A field the author declared `disabled` stays disabled when it also has conditions. `<formdown-ui>` wrote every conditional field's state from its conditions alone, so a `disabled` field with only `visible-if` or `required-if` — or with an `enabled-if` that held — became editable. A condition now only disables a control further, and one it disabled returns to the state the markup declared. A custom control and an inline field follow the same rule.
+
 ## 0.29.0
 
 ### Added
