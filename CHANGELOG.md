@@ -7,7 +7,7 @@ All notable changes to the `@formdown/*` packages. The packages share one versio
 ### Fixed
 
 - A field the author declared `disabled` stays disabled when it also has conditions. `<formdown-ui>` wrote every conditional field's state from its conditions alone, so a `disabled` field with only `visible-if` or `required-if` — or with an `enabled-if` that held — became editable. A condition now only disables a control further, and one it disabled returns to the state the markup declared. A custom control and an inline field follow the same rule.
-- A select nobody answered keeps showing nothing chosen when the host's `choices` change while the select has focus. A browser chooses the first option of a one-line select with none chosen as soon as an option is inserted, and `<formdown-ui>` does not put values back into the focused field, so the select showed a choice its data did not have. Choices are now put in without choosing one.
+- A select shows its value while it has focus when the host's `choices` change. `<formdown-ui>` puts values back into every field but the focused one, so the cursor of a field being typed in stays put — and a select had the same exemption though it has no cursor. A browser chooses the first option of a one-line select with none chosen as soon as an option is inserted, and another one when the chosen option is removed, so a focused select whose choices changed showed a choice its data did not have: the first one where nothing was chosen, or a neighbour of a value the host stopped offering. A focused select now gets its value back like any other field.
 
 ## 0.29.0
 

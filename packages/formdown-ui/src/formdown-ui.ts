@@ -604,8 +604,10 @@ export class FormdownUI extends LitElement {
       assignments.forEach(({ element, value, fieldType }) => {
         const htmlElement = element as unknown as HTMLElement
 
-        // Skip the currently focused element to preserve cursor position
-        if (htmlElement === activeElement) {
+        // Skip the currently focused element to preserve cursor position. A select has no cursor, and the options
+        // just put in may have moved what it shows (a browser chooses the first option of a one-line select with none
+        // chosen as soon as one is inserted, and the next one when the chosen one goes): its value goes back in.
+        if (htmlElement === activeElement && !(htmlElement instanceof HTMLSelectElement)) {
           return
         }
 

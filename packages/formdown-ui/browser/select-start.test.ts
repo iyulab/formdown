@@ -69,4 +69,19 @@ describe('a select without a value, in a browser', () => {
     expect(select(ui, 'shop').selectedIndex).to.equal(-1)
     expect(ui.data.shop ?? '').to.equal('')
   })
+
+  it('keeps showing the chosen value when the host takes its choice away while it has focus', async () => {
+    const ui = document.createElement('formdown-ui') as FormdownUI
+    ui.content = '@shop(가게): [select]\n\n@memo(메모): [text]'
+    ui.choices = { shop: shops }
+    ui.data = { shop: 'id-2' }
+    document.body.appendChild(ui)
+    await settle(ui)
+    select(ui, 'shop').focus()
+    ui.choices = { shop: [shops[0], { value: 'id-3', label: '가게 3' }] }
+    await settle(ui)
+    expect(ui.shadowRoot!.activeElement).to.equal(select(ui, 'shop'))
+    expect(select(ui, 'shop').value).to.equal('id-2')
+    expect(ui.data.shop).to.equal('id-2')
+  })
 })
