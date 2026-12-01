@@ -38,6 +38,10 @@ export function applyChoices(container: ParentNode, choices: Choices): HTMLInput
   for (const select of Array.from(container.querySelectorAll('select'))) {
     if (select.hasAttribute('data-formdown-has-other')) continue
     const offered = choices[select.name] ?? []
+    // A browser chooses the first option of a one-line select that has none chosen once an option is
+    // inserted; a select nobody answered must still show nothing, even while it has focus (values are not
+    // put back into the focused field).
+    const noneChosen = select.selectedIndex === -1
     for (const option of Array.from(select.options)) {
       if (option.hasAttribute(CHOICE) && !offered.some((c) => c.value === option.value)) option.remove()
     }
@@ -53,6 +57,7 @@ export function applyChoices(container: ParentNode, choices: Choices): HTMLInput
       const before = Array.from(select.options).find((o) => o.hasAttribute(UNLISTED))
       select.insertBefore(option, before ?? null)
     }
+    if (noneChosen) select.selectedIndex = -1
   }
 
   const groups = new Map<string, HTMLInputElement[]>()
