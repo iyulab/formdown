@@ -2,10 +2,10 @@
 // This file contains the current versions of all Formdown packages
 
 export const FORMDOWN_VERSIONS = {
-  core: "0.29.1",
-  ui: "0.29.1", 
-  editor: "0.29.1",
-  site: "0.29.1"
+  core: "0.30.0",
+  ui: "0.30.0", 
+  editor: "0.30.0",
+  site: "0.30.0"
 } as const;
 
 export const FORMDOWN_INFO = {
