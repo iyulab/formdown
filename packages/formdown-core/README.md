@@ -30,6 +30,7 @@ Import only what you use; each subpath carries only what it needs.
 | `@formdown/core/form-manager` | `FormManager` — parse, render, data binding and validation together |
 | `@formdown/core/extensions` | Hooks and plugins |
 | `@formdown/core/messages/ko` | Korean validation sentences, for `validateForm(…, { messages })` or `<formdown-ui>`'s `messages` |
+| `@formdown/core/words/ko` | Korean words a form shows of its own (`FormWords` — the «other» choice, its select option and its box's placeholder), for `generateFormHTML(…, { words })`, `FormManager`'s `words` or `<formdown-ui>`'s `words` |
 
 Validation holds what each field declares — `required` (and `required-if`), `minlength` / `maxlength`, `min` / `max`, the format of `number`, `email`, `url`, `tel` and `date`, and `pattern` matched against the whole value, as the browser does:
 

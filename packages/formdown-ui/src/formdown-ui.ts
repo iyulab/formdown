@@ -8,6 +8,7 @@ import {
   validateForm,
   type ConditionState,
   type FormDownSchema,
+  type FormWords,
   type ValidationMessages,
   type ValidationResult
 } from '@formdown/core'
@@ -72,6 +73,14 @@ export class FormdownUI extends LitElement {
    */
   @property({ attribute: false })
   messages: Partial<ValidationMessages> = {}
+
+  /**
+   * The words the form shows of its own, in place of the English ones — `other`, `otherOption` (`{label}` filled in) and
+   * `otherPlaceholder`, for a field that takes a value it does not offer. A word left out keeps its English one, and a
+   * field's own `other-label` still wins for `other`. `@formdown/core/words/ko` holds Korean ones.
+   */
+  @property({ attribute: false })
+  words: Partial<FormWords> = {}
 
   /** The fields whose errors are drawn now: each is checked again as values change, and cleared once it passes. */
   private shownErrors = new Set<string>()
@@ -305,6 +314,7 @@ export class FormdownUI extends LitElement {
       const template = this.formManager.renderToTemplate({
         container: this,
         html: this.bodyHtml,
+        words: this.words,
       })
 
       if (!template.html || !template.html.trim()) {
@@ -330,7 +340,7 @@ export class FormdownUI extends LitElement {
   override updated(changedProperties: Map<string | number | symbol, unknown>) {
     super.updated(changedProperties)
 
-    if (changedProperties.has('content') || changedProperties.has('bodyHtml')) {
+    if (changedProperties.has('content') || changedProperties.has('bodyHtml') || changedProperties.has('words')) {
       this.updateContent()
       this.drawFieldStates() // the new content was drawn without them
       // After updating content and schema, sync UI with new default values
@@ -399,6 +409,7 @@ export class FormdownUI extends LitElement {
       const template = this.formManager.renderToTemplate({
         container: this,
         html: this.bodyHtml,
+        words: this.words,
       })
 
       if (!template.html || template.html.trim() === '') {

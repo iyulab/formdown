@@ -6,6 +6,7 @@ import { getDefaultExtensionManager } from './extensions/extension-manager.js'
 import type { HookContext } from './extensions/types.js'
 import { escapeHtml } from './escape.js'
 import { bodyHtml, type BodyHtml } from './body-html.js'
+import { defaultWords, type FormWords } from './words.js'
 
 /** Generation returns markup only, so a failing hook is reported as a console warning. */
 const warnHookError = (message: string) => console.warn(`[Formdown] ${message}`)
@@ -13,14 +14,25 @@ const warnHookError = (message: string) => console.warn(`[Formdown] ${message}`)
 export interface GeneratorOptions {
     /** What becomes of HTML written in the Markdown body; see {@link BodyHtml}. `trust` when left out. */
     html?: BodyHtml
+    /** The words the form shows of its own, in place of the English ones; see {@link FormWords}. */
+    words?: Partial<FormWords>
 }
 
 export class FormdownGenerator {
     private formCounter = 0
     private fieldCounter = 0
     private usedIds = new Set<string>()
+    /** The words of the generation under way. */
+    private words: FormWords
 
-    constructor(private readonly options: GeneratorOptions = {}) {}
+    constructor(private readonly options: GeneratorOptions = {}) {
+        this.words = { ...defaultWords, ...options.words }
+    }
+
+    /** The name of a field's "other" choice: its own `other-label`, or the form's word. */
+    private otherName(field: Field): string {
+        return field.otherLabel || this.words.other
+    }
 
     /**
      * The values a choice field holds that its options do not offer — written by hand or by another tool, or
@@ -182,6 +194,7 @@ export class FormdownGenerator {
     generateHTML(content: FormdownContent, options: GeneratorOptions = {}): string {
         // Extension hooks wrap generation; a failing hook is reported and skipped
         const prepared = getDefaultExtensionManager().transformSync('pre-generate', {}, content, warnHookError)
+        this.words = { ...defaultWords, ...this.options.words, ...options.words }
         const html = this.renderHTML(prepared, options.html ?? this.options.html)
         return getDefaultExtensionManager().transformSync('post-generate', {}, html, warnHookError)
     }
@@ -651,8 +664,8 @@ ${fieldHTML}
                     const escaped = escapeHtml(v)
                     return `\n        <option value="${escaped}" selected data-formdown-unlisted="true">${escaped}</option>`
                 }).join('')
-                const otherOptionHTML = allowOther ? `\n        <option value="">${escapeHtml(field.otherLabel || 'Other')} (please specify)</option>` : ''
-                const otherInputHTML = allowOther ? `\n    <input type="text" id="${fieldId}_other" placeholder="Please specify..." class="formdown-other-input" data-formdown-other-for="${fieldId}">` : ''
+                const otherOptionHTML = allowOther ? `\n        <option value="">${escapeHtml(this.words.otherOption.replace('{label}', () => this.otherName(field)))}</option>` : ''
+                const otherInputHTML = allowOther ? `\n    <input type="text" id="${fieldId}_other" placeholder="${escapeHtml(this.words.otherPlaceholder)}" class="formdown-other-input" data-formdown-other-for="${fieldId}">` : ''
 
                 return `
 <div ${fieldWrapperAttrs} part="field">
@@ -701,8 +714,8 @@ ${fieldHTML}
                 const otherRadioHTML = allowOther ? `
         <label for="${otherRadioId}" class="formdown-option-label" part="option-label">
             <input type="radio" id="${otherRadioId}" name="${name}" value="" ${descriptionId ? `aria-describedby="${descriptionId}"` : ''} data-formdown-other-radio="true">
-            <span>${escapeHtml(field.otherLabel || 'Other')}:</span>
-            <input type="text" placeholder="Please specify..." class="formdown-other-input" data-formdown-other-for="${name}">
+            <span>${escapeHtml(this.otherName(field))}:</span>
+            <input type="text" placeholder="${escapeHtml(this.words.otherPlaceholder)}" class="formdown-other-input" data-formdown-other-for="${name}">
         </label>` : ''
 
                 const isVertical = attributes?.layout === 'vertical'
@@ -787,8 +800,8 @@ ${radioInputsHTML}${unlistedRadiosHTML}${otherRadioHTML}
                     const otherCheckboxHTML = allowOther ? `
         <label for="${otherCheckboxId}" class="formdown-option-label" part="option-label">
             <input type="checkbox" id="${otherCheckboxId}" name="${name}" value="" ${descriptionId ? `aria-describedby="${descriptionId}"` : ''} data-formdown-other-checkbox="true">
-            <span>${escapeHtml(field.otherLabel || 'Other')}:</span>
-            <input type="text" placeholder="Please specify..." class="formdown-other-input" data-formdown-other-for="${name}">
+            <span>${escapeHtml(this.otherName(field))}:</span>
+            <input type="text" placeholder="${escapeHtml(this.words.otherPlaceholder)}" class="formdown-other-input" data-formdown-other-for="${name}">
         </label>` : ''
 
                     const isVertical = attributes?.layout === 'vertical'

@@ -1,6 +1,7 @@
 import { FormdownParser } from './parser.js'
 import { FormdownGenerator } from './generator.js'
 import type { BodyHtml } from './body-html.js'
+import type { FormWords } from './words.js'
 import { getSchema } from './schema.js'
 import { validateForm, validateField, type ValidateOptions } from './validate.js'
 import { FormDataBinding } from './form-data-binding.js'
@@ -17,6 +18,8 @@ export interface FormManagerOptions extends FormdownOptions {
   theme?: Record<string, any>
   /** What becomes of HTML written in the form's Markdown body; see {@link BodyHtml}. `trust` when left out. */
   html?: BodyHtml
+  /** The words the form shows of its own, in place of the English ones; see {@link FormWords}. */
+  words?: Partial<FormWords>
 }
 
 export interface RenderOptions {
@@ -25,6 +28,8 @@ export interface RenderOptions {
   outputFormat?: 'html' | 'json'
   /** What becomes of HTML written in the body, for this render; the form manager's own option when left out. */
   html?: BodyHtml
+  /** The form's own words for this render, over the form manager's; see {@link FormWords}. */
+  words?: Partial<FormWords>
 }
 
 export interface FormManagerEvents {
@@ -56,7 +61,7 @@ export class FormManager {
   
   constructor(private options: FormManagerOptions = {}) {
     this.parser = new FormdownParser({ frontMatter: yamlFrontMatter, ...options })
-    this.generator = new FormdownGenerator({ html: options.html })
+    this.generator = new FormdownGenerator({ html: options.html, words: options.words })
     
     // Initialize event listener maps
     Object.keys({} as FormManagerEvents).forEach(event => {
@@ -99,7 +104,7 @@ export class FormManager {
       return JSON.stringify(this.parsedContent, null, 2)
     }
 
-    return this.generator.generateHTML(this.parsedContent, { html: options.html })
+    return this.generator.generateHTML(this.parsedContent, { html: options.html, words: options.words })
   }
 
   /**
@@ -475,7 +480,7 @@ export class FormManager {
   /**
    * Render form to template format (for UI components)
    */
-  renderToTemplate(options: { theme?: any, container?: any, html?: BodyHtml } = {}): any {
+  renderToTemplate(options: { theme?: any, container?: any, html?: BodyHtml, words?: Partial<FormWords> } = {}): any {
     if (!this.parsedContent) {
       throw new Error('No content parsed. Call parse() first.')
     }
@@ -487,7 +492,7 @@ export class FormManager {
       formDeclarations: this.getFormDeclarations(),
       schema: this.getSchema(),
       data: this.getData(),
-      html: this.render({ html: options.html }),
+      html: this.render({ html: options.html, words: options.words }),
       options
     }
   }

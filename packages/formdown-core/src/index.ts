@@ -3,6 +3,7 @@ export { parseOption, parseOptionList, optionLabel, formatOptions, type OptionLi
 export * from './parser.js'
 export * from './generator.js'
 export type { BodyHtml } from './body-html.js'
+export { defaultWords, type FormWords } from './words.js'
 export * from './schema.js'
 export { conditionHolds, conditionState, conditionStates, type ConditionState } from './conditions.js'
 export { parseComputation, type Computation } from './compute.js'

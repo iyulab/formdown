@@ -2,6 +2,12 @@
 
 All notable changes to the `@formdown/*` packages. The packages share one version.
 
+## Unreleased
+
+### Added
+
+- `words` — the words a form shows of its own, in place of the English ones: `other` (the «other» choice of a field that takes a value it does not offer), `otherOption` (its option in a select, `{label}` filled in — was always «… (please specify)») and `otherPlaceholder` (the placeholder of the box that takes the value — was always «Please specify...»). Given to `generateFormHTML(…, { words })`, `FormManager` (made with them, or per `render`) or `<formdown-ui>`'s `words`; a word left out keeps its English one, and a field's own `other-label` still wins for `other`. `@formdown/core/words/ko` holds Korean ones. `FormWords` and `defaultWords` are exported.
+
 ## 0.29.1
 
 ### Fixed

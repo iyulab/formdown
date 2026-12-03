@@ -48,6 +48,10 @@
     "./messages/ko": {
       "types": "./dist/messages/ko.d.ts",
       "import": "./dist/messages/ko.js"
+    },
+    "./words/ko": {
+      "types": "./dist/words/ko.d.ts",
+      "import": "./dist/words/ko.js"
     }
   },
   "files": [
