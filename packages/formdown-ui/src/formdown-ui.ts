@@ -13,6 +13,7 @@ import {
   type ValidationResult
 } from '@formdown/core'
 import { applyFieldValue, isCheckedValue } from './field-value'
+import { bindOthers, isOtherText, readOthers, showOthers } from './other'
 import { customControlsIn, isCustomControl, readCustomControl, undefinedControlTags } from './custom-controls'
 import { addUnlistedChoices } from './unlisted'
 import { markUnreadValues } from './unread'
@@ -456,11 +457,13 @@ export class FormdownUI extends LitElement {
 
   private setupFieldHandlers(container: Element) {
     this.fieldRegistry.clear()
+    bindOthers(container)
 
     // Find all form fields
     const allFields = container.querySelectorAll('input, textarea, select, [contenteditable="true"]')
     allFields.forEach(element => {
       const htmlElement = element as HTMLElement
+      if (isOtherText(htmlElement)) return // its choice is the field's, with the text as its value
       const fieldName = this.getFieldName(htmlElement)
 
       if (fieldName) {
@@ -604,6 +607,7 @@ export class FormdownUI extends LitElement {
       // What the host offers, then a choice of its own for a value nobody offers, before values are applied.
       const container = this.shadowRoot?.querySelector('#content-container')
       if (container) {
+        readOthers(container, this.data)
         for (const input of [...applyChoices(container, this.choices ?? {}), ...addUnlistedChoices(container, this.data)]) {
           this.registerField(input.name, input)
           this.setupFieldEventHandlers(input, input.name)
@@ -630,6 +634,9 @@ export class FormdownUI extends LitElement {
 
       // What the values now show, enable and require.
       if (container && this._schema) applyConditions(container, this._schema as Record<string, ConditionalField>, this.data)
+
+      // After the values and the conditions: an "other" choice with no text yet, and the text itself.
+      if (container) showOthers(container, this.data)
 
       // What the chosen value means, named by the field — before the combobox copies the field's description.
       if (container) applyChosenDescriptions(container)

@@ -700,7 +700,7 @@ A backslash keeps a character in its option: `\,` is a comma inside an option, `
 ```
 
 **An "other" choice:**
-End the options with `*` to add a choice whose value the person types; `*(text)` names it (default "Other"). The same can be written as the `allow-other` and `other-label="text"` attributes.
+End the options with `*` to add a choice whose value the person types; `*(text)` names it (default "Other"). The same can be written as the `allow-other` and `other-label="text"` attributes. The field's value is the text typed — not the choice's name.
 
 ```formdown
 @browser: [radio options="Chrome,Firefox,*"]
@@ -709,7 +709,7 @@ End the options with `*` to add a choice whose value the person types; `*(text)`
 ```
 
 **Values the options do not offer:**
-A selection field can be given a value that is not one of its options — from front matter or data written elsewhere, or saved before an option was renamed. It is shown as an extra choice after the offered ones, already chosen and marked `data-formdown-unlisted`, so the value is neither hidden nor reported as cleared. Fields with an "other" choice are not changed by this.
+A selection field can be given a value that is not one of its options — from front matter or data written elsewhere, or saved before an option was renamed. It is shown as an extra choice after the offered ones, already chosen and marked `data-formdown-unlisted`, so the value is neither hidden nor reported as cleared. In a field with an "other" choice that choice holds it, with the value in its text box; a checkbox group shows any further ones as extra choices.
 
 ### Actions
 

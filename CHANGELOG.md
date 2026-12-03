@@ -2,6 +2,13 @@
 
 All notable changes to the `@formdown/*` packages. The packages share one version.
 
+## Unreleased
+
+### Fixed
+
+- A field's "other" choice works in `<formdown-ui>`. Text typed beside it never reached the data in a radio or checkbox group (in a select it arrived as a field of its own, `<name>_other`), a value the field does not offer showed nothing as chosen, and a field with no value showed "other" as chosen. The typed text is now the field's value, reported as its own edit; typing chooses the choice; a value the field does not offer is shown there; and the choice is chosen while empty only when the person chose it. A checkbox group holding several such values shows the further ones as extra choices. The text box follows the field's disabled state. A host that read `<name>_other` from a select's data reads the field itself.
+- `generateFormHTML` renders a value the field does not offer in its "other" choice, chosen and with the text filled in — it was left out.
+
 ## 0.30.0
 
 ### Added

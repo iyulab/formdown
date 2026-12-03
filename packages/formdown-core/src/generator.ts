@@ -659,13 +659,14 @@ ${fieldHTML}
                     const isSelected = value && String(value) === opt.value ? ' selected' : ''
                     return `<option value="${escapeHtml(opt.value)}"${isSelected}>${escapeHtml(optionLabel(opt))}</option>`
                 }).join('\n') || ''
-                // A field with an "other" option keeps its own handling of values it does not offer.
+                // A value the field does not offer is its "other" option's, when it has one.
+                const selectOther = allowOther ? escapeHtml(this.unlistedValues(value ? [String(value)] : [], options)[0] ?? '') : ''
                 const unlistedOptionsHTML = allowOther ? '' : this.unlistedValues(value ? [String(value)] : [], options).map(v => {
                     const escaped = escapeHtml(v)
                     return `\n        <option value="${escaped}" selected data-formdown-unlisted="true">${escaped}</option>`
                 }).join('')
-                const otherOptionHTML = allowOther ? `\n        <option value="">${escapeHtml(this.words.otherOption.replace('{label}', () => this.otherName(field)))}</option>` : ''
-                const otherInputHTML = allowOther ? `\n    <input type="text" id="${fieldId}_other" placeholder="${escapeHtml(this.words.otherPlaceholder)}" class="formdown-other-input" data-formdown-other-for="${fieldId}">` : ''
+                const otherOptionHTML = allowOther ? `\n        <option value="${selectOther}"${selectOther ? ' selected' : ''}>${escapeHtml(this.words.otherOption.replace('{label}', () => this.otherName(field)))}</option>` : ''
+                const otherInputHTML = allowOther ? `\n    <input type="text" id="${fieldId}_other" placeholder="${escapeHtml(this.words.otherPlaceholder)}" class="formdown-other-input" data-formdown-other-for="${fieldId}"${selectOther ? ` value="${selectOther}"` : ''}>` : ''
 
                 return `
 <div ${fieldWrapperAttrs} part="field">
@@ -710,12 +711,13 @@ ${fieldHTML}
         </label>`
                 }).join('')
 
+                const radioOther = allowOther ? escapeHtml(this.unlistedValues(value ? [String(value)] : [], options)[0] ?? '') : ''
                 const otherRadioId = this.generateUniqueId(`${name}_other_radio`, defaultFormId)
                 const otherRadioHTML = allowOther ? `
         <label for="${otherRadioId}" class="formdown-option-label" part="option-label">
-            <input type="radio" id="${otherRadioId}" name="${name}" value="" ${descriptionId ? `aria-describedby="${descriptionId}"` : ''} data-formdown-other-radio="true">
+            <input type="radio" id="${otherRadioId}" name="${name}" value="${radioOther}"${radioOther ? ' checked' : ''} ${descriptionId ? `aria-describedby="${descriptionId}"` : ''} data-formdown-other-radio="true">
             <span>${escapeHtml(this.otherName(field))}:</span>
-            <input type="text" placeholder="${escapeHtml(this.words.otherPlaceholder)}" class="formdown-other-input" data-formdown-other-for="${name}">
+            <input type="text" placeholder="${escapeHtml(this.words.otherPlaceholder)}" class="formdown-other-input" data-formdown-other-for="${name}"${radioOther ? ` value="${radioOther}"` : ''}>
         </label>` : ''
 
                 const isVertical = attributes?.layout === 'vertical'
@@ -785,7 +787,10 @@ ${radioInputsHTML}${unlistedRadiosHTML}${otherRadioHTML}
             <span>${escapeHtml(optionLabel(opt))}</span>
         </label>`
                     }).join('\n')
-                    const unlistedCheckboxesHTML = allowOther ? '' : this.unlistedValues(selectedValues, options).map((v, index) => {
+                    // The "other" choice holds the first value the group does not offer; any further ones are extra choices.
+                    const unlisted = this.unlistedValues(selectedValues, options)
+                    const checkboxOther = allowOther ? escapeHtml(unlisted.shift() ?? '') : ''
+                    const unlistedCheckboxesHTML = unlisted.map((v, index) => {
                         const inputId = this.generateUniqueId(`${name}_unlisted_${index}`, defaultFormId)
                         const ariaAttr = descriptionId ? ` aria-describedby="${descriptionId}"` : ''
                         const escaped = escapeHtml(v)
@@ -799,9 +804,9 @@ ${radioInputsHTML}${unlistedRadiosHTML}${otherRadioHTML}
                     const otherCheckboxId = this.generateUniqueId(`${name}_other_checkbox`, defaultFormId)
                     const otherCheckboxHTML = allowOther ? `
         <label for="${otherCheckboxId}" class="formdown-option-label" part="option-label">
-            <input type="checkbox" id="${otherCheckboxId}" name="${name}" value="" ${descriptionId ? `aria-describedby="${descriptionId}"` : ''} data-formdown-other-checkbox="true">
+            <input type="checkbox" id="${otherCheckboxId}" name="${name}" value="${checkboxOther}"${checkboxOther ? ' checked' : ''} ${descriptionId ? `aria-describedby="${descriptionId}"` : ''} data-formdown-other-checkbox="true">
             <span>${escapeHtml(this.otherName(field))}:</span>
-            <input type="text" placeholder="${escapeHtml(this.words.otherPlaceholder)}" class="formdown-other-input" data-formdown-other-for="${name}">
+            <input type="text" placeholder="${escapeHtml(this.words.otherPlaceholder)}" class="formdown-other-input" data-formdown-other-for="${name}"${checkboxOther ? ` value="${checkboxOther}"` : ''}>
         </label>` : ''
 
                     const isVertical = attributes?.layout === 'vertical'

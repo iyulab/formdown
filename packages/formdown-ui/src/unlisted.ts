@@ -5,7 +5,8 @@
  * offered ones, marked `data-formdown-unlisted` as the generator marks its own, so that the field shows the
  * value instead of an empty choice — and reports it back instead of reporting it cleared.
  *
- * A field with an "other" choice is left alone: it has its own handling of such values.
+ * A field with an "other" choice holds one such value there (`readOthers`, run before); in a checkbox group any
+ * further ones are added here.
  * Returns the inputs it added, which the caller binds like the form's own.
  */
 export function addUnlistedChoices(container: ParentNode, data: Record<string, unknown>): HTMLInputElement[] {
@@ -36,8 +37,10 @@ export function addUnlistedChoices(container: ParentNode, data: Record<string, u
     )
     // A single checkbox carries "true": its value is a boolean, not one of several.
     if (choices.length === 0 || choices.every((c) => c.type === 'checkbox' && c.value === 'true')) continue
-    if (choices.some((c) => c.hasAttribute('data-formdown-other-radio') || c.hasAttribute('data-formdown-other-checkbox'))) continue
-    const last = choices[choices.length - 1]
+    if (choices.some((c) => c.hasAttribute('data-formdown-other-radio'))) continue
+    // The "other" choice stays last.
+    const offered = choices.filter((c) => !c.hasAttribute('data-formdown-other-checkbox'))
+    const last = offered[offered.length - 1] ?? choices[choices.length - 1]
     const lastLabel = last.closest('label')
     let anchor: Element = lastLabel ?? last
     // A radio group holds one value; only the first is shown.
