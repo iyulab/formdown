@@ -54,9 +54,10 @@ describe('applyReadonly', () => {
     for (const name of ['title', 'body', 'day']) expect(q<HTMLInputElement>(c, `[name="${name}"]`).readOnly).toBe(true)
     // Every radio stays enabled — the arrow keys reach the answer, and its click is what is cancelled.
     expect(Array.from(c.querySelectorAll<HTMLInputElement>('[name="kind"]')).map((r) => r.disabled)).toEqual([false, false])
-    expect(q(c, '[role="radiogroup"]').getAttribute('aria-readonly')).toBe('true')
+    expect(q(c, '[role="radiogroup"]').getAttribute('aria-disabled')).toBe('true')
     expect(q<HTMLInputElement>(c, '[name="ok"]').disabled).toBe(false)
-    expect(q(c, '[name="ok"]').getAttribute('aria-readonly')).toBe('true')
+    expect(q(c, '[name="ok"]').getAttribute('aria-disabled')).toBe('true')
+    expect(q(c, '[data-field-name="memo"]').getAttribute('aria-readonly')).toBe('true')
     expect(q<HTMLInputElement>(c, '[name="level"]').disabled).toBe(true)
     expect(q(c, '[data-field-name="memo"]').getAttribute('contenteditable')).toBe('false')
     expect(Array.from(c.querySelectorAll('button')).map((b) => b.disabled)).toEqual([true, true])

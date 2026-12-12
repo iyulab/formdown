@@ -110,6 +110,6 @@ describe('a read-only form, in a browser', () => {
     await settle(ui)
     const root = ui.shadowRoot!
     expect(ui.hasAttribute('readonly')).to.equal(false)
-    expect(root.querySelector('[readonly], [aria-readonly], option[disabled], button[disabled]')).to.equal(null)
+    expect(root.querySelector('[readonly], [aria-readonly], [aria-disabled="true"], option[disabled], button[disabled]')).to.equal(null)
   })
 })

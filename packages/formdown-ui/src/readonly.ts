@@ -8,6 +8,9 @@
  *   a long select drawn as a combobox keeps its options, its input being read-only and its list not opening;
  * - a radio, a checkbox, a file field and a colour field ignore the click that would change them (the arrow keys of a
  *   radio group check a radio by clicking it), so they stay enabled and in the tab order;
+ * - a choice — a checkbox, a radio group, a select, a file or colour field — is said to be unavailable (`aria-disabled`)
+ *   while it keeps its focus and is read with its value: `aria-readonly` is what ARIA names for it, but Chromium does
+ *   not expose it on these controls (measured in its accessibility tree), so a person would press and hear nothing;
  * - a range, which has no other means, and the offered values' buttons are disabled;
  * - a control the page defines takes `readOnly` when it has it, `disabled` otherwise.
  *
@@ -71,8 +74,8 @@ export function applyReadonly(container: ParentNode, on: boolean): void {
     if (el instanceof HTMLInputElement) {
       if (TYPED.has(el.type)) set(el, 'readOnly', true, ...prop('readOnly'))
       else if (CLICKED.has(el.type)) {
-        // A radio says it of its group (ARIA has no read-only radio).
-        if (el.type !== 'radio') set(el, '@aria-readonly', 'true', ...attr('aria-readonly'))
+        // A radio is said so by its group, which passes it on to each radio.
+        if (el.type !== 'radio') set(el, '@aria-disabled', 'true', ...attr('aria-disabled'))
         if (!guarded.has(el)) {
           guarded.add(el)
           el.addEventListener('click', cancel)
@@ -81,7 +84,7 @@ export function applyReadonly(container: ParentNode, on: boolean): void {
     } else if (el instanceof HTMLTextAreaElement) {
       set(el, 'readOnly', true, ...prop('readOnly'))
     } else if (el instanceof HTMLSelectElement) {
-      set(el, '@aria-readonly', 'true', ...attr('aria-readonly'))
+      set(el, '@aria-disabled', 'true', ...attr('aria-disabled'))
       if (el.hasAttribute('data-formdown-filtered')) continue // its combobox input stands for it
       for (const option of Array.from(el.options)) {
         if (el.multiple || !option.selected) set(option, 'disabled', true, ...prop('disabled'))
@@ -92,7 +95,7 @@ export function applyReadonly(container: ParentNode, on: boolean): void {
       const part = el.getAttribute('part') ?? ''
       if (/\b(suggestion|decline)\b/.test(part)) set(el, 'disabled', true, ...prop('disabled'))
     } else if (el.getAttribute('role') === 'radiogroup') {
-      set(el, '@aria-readonly', 'true', ...attr('aria-readonly'))
+      set(el, '@aria-disabled', 'true', ...attr('aria-disabled'))
     } else if (el.hasAttribute('contenteditable') && !(el instanceof HTMLOptionElement)) {
       set(el, '@contenteditable', 'false', ...attr('contenteditable'))
       set(el, '@aria-readonly', 'true', ...attr('aria-readonly'))
