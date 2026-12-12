@@ -2,6 +2,12 @@
 
 All notable changes to the `@formdown/*` packages. The packages share one version.
 
+## Unreleased
+
+### Added
+
+- `<formdown-ui>`'s `readonly` — a form that shows its values and takes no change, for a form already answered and drawn again. Each field stays focusable and is read out, and nothing a person does changes it: fields one types into are read-only, a choice ignores the click that would change it, a select keeps only its chosen option choosable, a long select's combobox does not open, a range is disabled and the offered values' buttons are off. No change, data-update, suggestion or file-pick event is fired. The host still sets the values through `data`; turned off, the form is as it was, what the author declared included.
+
 ## 0.30.1
 
 ### Fixed

@@ -11,6 +11,7 @@
  */
 
 import { hostFocused, selectOnceSettled } from './field-states'
+import { disabledByReadonly } from './readonly'
 
 const FILTERED = 'data-formdown-filtered'
 
@@ -42,7 +43,9 @@ export function applySelectFilters(container: ParentNode, above: number): void {
   for (const select of Array.from(container.querySelectorAll('select'))) {
     const existing = comboboxes.get(select)
     // A select with an "other" choice reveals a text field from its own change handling; it is left alone.
-    const wanted = !select.multiple && !select.hasAttribute('data-formdown-has-other') && choosable(select).length > above
+    // Counted as the form would offer them: a read-only form draws its long selects as it does any other time.
+    const offered = Array.from(select.options).filter((o) => (!o.disabled || disabledByReadonly(o)) && !o.hidden)
+    const wanted = !select.multiple && !select.hasAttribute('data-formdown-has-other') && offered.length > above
     if (!wanted) {
       if (existing) remove(existing)
       continue
@@ -167,6 +170,8 @@ function chosenLabel(select: HTMLSelectElement): string {
 
 function open(box: Combobox, filter: string) {
   const { select, input, list } = box
+  // A read-only form shows the value and offers nothing to choose.
+  if (input.readOnly) return
   const wanted = fold(filter.trim())
   box.shown = choosable(select).filter((o) => !wanted || fold(labelOf(o)).includes(wanted))
   const doc = select.ownerDocument
