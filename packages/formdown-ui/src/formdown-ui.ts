@@ -20,6 +20,7 @@ import { markUnreadValues } from './unread'
 import { applyChoices, applyChosenDescriptions, type Choices } from './choices'
 import { applySelectFilters } from './select-filter'
 import { applyConditions, type ConditionalField } from './conditions'
+import { applyReadonly } from './readonly'
 import { computations, computedValues } from './computed'
 import { applyFieldStates, focusFieldOf, hostFocused, markHeldSuggestions, selectOnceSettled, type FieldStates } from './field-states'
 import { formdownStyles } from './styles'
@@ -82,6 +83,15 @@ export class FormdownUI extends LitElement {
    */
   @property({ attribute: false })
   words: Partial<FormWords> = {}
+
+  /**
+   * The form shows its values and takes no change: each field stays focusable and is read out, and nothing a person
+   * does changes it — fields one types into are read-only, a choice cannot be changed, the offered values' buttons are
+   * off — so no `formdown-change`, `formdown-data-update`, `formdown-suggestion-*` or `formdown-file-pick` is fired.
+   * The host still sets the values through `data`. For a form already answered, drawn again; `false` gives it back.
+   */
+  @property({ type: Boolean, reflect: true })
+  readonly = false
 
   /** The fields whose errors are drawn now: each is checked again as values change, and cleared once it passes. */
   private shownErrors = new Set<string>()
@@ -368,6 +378,13 @@ export class FormdownUI extends LitElement {
       this.syncUIFromData()
     }
 
+    if (changedProperties.has('readonly') && !changedProperties.has('content')) {
+      const container = this.shadowRoot?.querySelector('#content-container')
+      if (container) applyReadonly(container, this.readonly)
+      // What it put back may have been outlived by the conditions and values: they are applied again.
+      if (!this.readonly) this.syncUIFromData()
+    }
+
     if (changedProperties.has('filterSelectAbove') && !changedProperties.has('content')) {
       const container = this.shadowRoot?.querySelector('#content-container')
       if (container) applySelectFilters(container, this.filterSelectAbove)
@@ -378,11 +395,17 @@ export class FormdownUI extends LitElement {
     const container = this.shadowRoot?.querySelector('#content-container')
     if (!container) return
     applyFieldStates(container, this.fieldStates ?? {}, {
-      onPick: (field, value) =>
-        this.dispatchEvent(new CustomEvent('formdown-suggestion-pick', { detail: { field, value }, bubbles: true, composed: true })),
-      onDecline: (field) =>
-        this.dispatchEvent(new CustomEvent('formdown-suggestion-decline', { detail: { field }, bubbles: true, composed: true })),
+      onPick: (field, value) => {
+        if (this.readonly) return
+        this.dispatchEvent(new CustomEvent('formdown-suggestion-pick', { detail: { field, value }, bubbles: true, composed: true }))
+      },
+      onDecline: (field) => {
+        if (this.readonly) return
+        this.dispatchEvent(new CustomEvent('formdown-suggestion-decline', { detail: { field }, bubbles: true, composed: true }))
+      },
     })
+    // The buttons were drawn again.
+    applyReadonly(container, this.readonly)
   }
   private updateContent() {
     if (!this.content || !this.content.trim()) {
@@ -518,6 +541,11 @@ export class FormdownUI extends LitElement {
 
     // Simple UI event handler for real-time updates
     const handleChange = (event: Event) => {
+      // A read-only form takes no edit: whatever got through is put back to the data, unvalidated and unreported.
+      if (this.readonly) {
+        this.syncUIFromData()
+        return
+      }
       if (element instanceof HTMLInputElement && element.type === 'file') {
         // The browser gives a made-up path for a chosen file, and the file itself is the host's to store: the data
         // keeps what the host puts in it, and the host is handed the files.
@@ -646,6 +674,9 @@ export class FormdownUI extends LitElement {
 
       // Which offered value the field now holds.
       if (container) markHeldSuggestions(container)
+
+      // After everything else has drawn the fields: a read-only form keeps them from being changed.
+      if (container) applyReadonly(container, this.readonly)
     } finally {
       this._isUpdatingUI = false
       this.domBinder.releaseSyncLock()
