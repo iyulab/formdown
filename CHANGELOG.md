@@ -2,6 +2,12 @@
 
 All notable changes to the `@formdown/*` packages. The packages share one version.
 
+## Unreleased
+
+### Fixed
+
+- A read-only form makes a page-defined control read-only when its property is spelled `readonly`, the attribute's way, not only `readOnly`. Such a control was disabled instead: its value showed, but it could not take focus.
+
 ## 0.31.0
 
 ### Added
