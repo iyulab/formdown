@@ -12,7 +12,8 @@
  *   while it keeps its focus and is read with its value: `aria-readonly` is what ARIA names for it, but Chromium does
  *   not expose it on these controls (measured in its accessibility tree), so a person would press and hear nothing;
  * - a range, which has no other means, and the offered values' buttons are disabled;
- * - a control the page defines takes `readOnly` when it has it, `disabled` otherwise.
+ * - a control the page defines takes `readOnly` (or `readonly`, the attribute's spelling) when it has it, `disabled`
+ *   otherwise.
  *
  * Every change is remembered and only those are undone when the form is made editable again, so what the author
  * declared is left as it was; the form then applies its conditions again, which a remembered state may have outlived.
@@ -100,7 +101,8 @@ export function applyReadonly(container: ParentNode, on: boolean): void {
       set(el, '@contenteditable', 'false', ...attr('contenteditable'))
       set(el, '@aria-readonly', 'true', ...attr('aria-readonly'))
     } else if (isCustomControl(el)) {
-      if ('readOnly' in el) set(el, 'readOnly', true, ...prop('readOnly'))
+      const name = ['readOnly', 'readonly'].find((key) => key in el)
+      if (name) set(el, name, true, ...prop(name))
       else set(el, '@disabled', '', ...attr('disabled'))
     }
   }

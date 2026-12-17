@@ -41,6 +41,23 @@ function snapshot(c: ParentNode) {
 }
 
 describe('applyReadonly', () => {
+  it('a control the page defines is made read-only by whichever name it has, disabled only without one', () => {
+    customElements.define('x-camel', class extends HTMLElement { readOnly = false })
+    customElements.define('x-lower', class extends HTMLElement { readonly = false })
+    customElements.define('x-none', class extends HTMLElement {})
+    const c = document.createElement('div')
+    c.innerHTML = '<x-camel name="a"></x-camel><x-lower name="b"></x-lower><x-none name="c"></x-none>'
+    document.body.replaceChildren(c)
+    const state = () => ['x-camel', 'x-lower', 'x-none'].map((tag) => {
+      const el = q<HTMLElement & { readOnly?: boolean; readonly?: boolean }>(c, tag)
+      return [el.readOnly ?? el.readonly, el.hasAttribute('disabled')]
+    })
+    applyReadonly(c, true)
+    expect(state()).toEqual([[true, false], [true, false], [undefined, true]])
+    applyReadonly(c, false)
+    expect(state()).toEqual([[false, false], [false, false], [undefined, false]])
+  })
+
   it('off on a form never made read-only changes nothing', () => {
     const c = form()
     const was = snapshot(c)
