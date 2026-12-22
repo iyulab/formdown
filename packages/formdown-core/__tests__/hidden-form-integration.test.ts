@@ -183,7 +183,7 @@ You can be reached at ___@email[email required form="survey"].
       const html = generateFormHTML(content)
       
       // Should create default hidden form
-      expect(html).toContain('<form hidden id="formdown-form-default" action="." method="GET"></form>')
+      expect(html).toContain('<form hidden id="formdown-form-default"></form>')
       
       // Should associate fields with default form
       expect(html).toContain('form="formdown-form-default"')

@@ -68,8 +68,10 @@ viewer.content = formatFormdown([{ name: 'title', type: 'text', required: true }
 
 All events bubble.
 
-- `form-submit` - Fired when the form is submitted
+- `form-submit` - Fired when a form is submitted (its submit button, Enter, `requestSubmit()`) and passes validation. A form that fails is not submitted and shows its errors
   - `detail.formData` - Field values by name
+  - `detail.formId` - The `id` of the submitted form
+  - Cancelable: `preventDefault()` keeps the browser from submitting. The browser submits only a form that declares an `action` (`@form[action=...]`); without one the page stays where it is. Inline fields are part of the browser's submission too
 - `formdown-change` - Fired when a field's value changes
   - `detail.fieldName` - Field name
   - `detail.value` - Field value

@@ -35,7 +35,6 @@ export interface RenderOptions {
 export interface FormManagerEvents {
   'data-change': { field: string; value: any; formData: Record<string, any> }
   'validation-error': { field: string; errors: FieldError[] }
-  'form-submit': { formData: Record<string, any> }
   'form-reset': { formData: Record<string, any> }
 }
 

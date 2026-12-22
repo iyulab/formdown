@@ -83,7 +83,7 @@ ___@field  # 자동 연결
 ```formdown
 # @form 없이 필드만 있는 경우
 @username: [text]
-# → 자동으로 기본 form 생성: <form hidden id="formdown-form-default" action="." method="GET">
+# → 자동으로 기본 form 생성: <form hidden id="formdown-form-default"></form> (action · method 는 적지 않는다 — 브라우저 기본값)
 
 # form 속성이 존재하지 않는 ID 참조시
 @field: [text form="non-existent"]

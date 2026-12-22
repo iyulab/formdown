@@ -251,7 +251,6 @@ Subscribes to form events.
 **Events:**
 - `data-change`: Fired when field values change
 - `validation-error`: Fired when validation fails
-- `form-submit`: Fired on form submission
 - `form-reset`: Fired when form is reset
 
 **Example:**
@@ -756,7 +755,7 @@ Gets the form schema.
 - `formdown-change`: Fired when field values change
 - `formdown-data-update`: Fired when form data updates
 - `validation-error`: Fired when validation fails
-- `form-submit`: Fired on form submission
+- `form-submit`: Fired when a form is submitted and passes validation, with `detail.formData` and `detail.formId`. Cancel it with `preventDefault()` to take the submission yourself. The browser submits the form only when the form declares an `action` and the event is not cancelled; a form that fails validation is not submitted and shows its errors
 
 **Example:**
 ```html

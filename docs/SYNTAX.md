@@ -776,6 +776,13 @@ Welcome ___@user_name!
 Please enter ___@age and ___@email.
 ```
 
+**How an inline field behaves:**
+- It is text in the sentence that one types into, not a separate control, so a typed inline field (`date`, `number`,
+  `email`, …) offers no date picker or number keys: any text can be typed, and `validate()` reports a value that is not
+  of the type, as it does for a block field
+- Its value is part of the form's submission under its name, as a block field's is
+- For a date picker or a number input, write the field as a block field (`@due: [date]`)
+
 **Benefits of `___` prefix:**
 - **Consistency**: Uses same `@field[type]` syntax as block fields
 - **Visibility**: Easy to spot inline fields in text
