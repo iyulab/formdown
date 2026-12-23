@@ -6,6 +6,7 @@ All notable changes to the `@formdown/*` packages. The packages share one versio
 
 ### Added
 
+- `docs/CONFORMANCE.md` — each field type held against HTML's constraint validation, value by value, and what an automatic accessibility check finds in a form with every type. The page is its own test.
 - The diagnostic `text-after-field`: text after the closing bracket of a block field, which belongs to no field and is not shown, is reported instead of being dropped without a word. When it is another field — a framework joined the lines of a form into one, and only the first field was left — `fix` puts it on its own line. A note that starts with `//` or `#` is not reported.
 
 ### Fixed

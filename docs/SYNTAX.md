@@ -1156,6 +1156,8 @@ const result = validateForm(formData, schema)
 - `accept` and the size of a `file`
 - the format and `min`/`max` of `time`, `datetime-local`, `month` and `week`
 
+[CONFORMANCE.md](CONFORMANCE.md) sets the two side by side, field type by field type.
+
 ### FormdownUI Component Integration
 
 ```typescript

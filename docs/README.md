@@ -6,6 +6,7 @@ Reference documents for Formdown contributors and advanced users. The guides for
 |---|---|---|
 | [SYNTAX.md](SYNTAX.md) | The full syntax reference | [Syntax](https://formdown.dev/docs/syntax) (a shorter guide) |
 | [SHORTHAND_SYNTAX.md](SHORTHAND_SYNTAX.md) | Shorthand field syntax | [Shorthand](https://formdown.dev/docs/shorthand) |
+| [CONFORMANCE.md](CONFORMANCE.md) | Each field type against HTML constraint validation, and the accessibility check | — |
 | [HIDDEN_FORM_ARCHITECTURE.md](HIDDEN_FORM_ARCHITECTURE.md) | How fields are tied to generated hidden forms | — |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the packages fit together | [Architecture](https://formdown.dev/docs/architecture) |
 | [CORE_ARCHITECTURE.md](CORE_ARCHITECTURE.md) | The modules of `@formdown/core` | — |
