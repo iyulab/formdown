@@ -644,6 +644,9 @@ ${fieldHTML}
         }
 
         const fieldWrapperAttrs = generateFieldWrapperAttrs()
+        // Controls stand outside their form's element, so each says which form it belongs to — one that does not is
+        // left out of the submission.
+        const formAttr = formId ? ` form="${formId}"` : ''
 
         switch (type) {
             case 'textarea':
@@ -696,7 +699,7 @@ ${fieldHTML}
                     const ariaAttr = descriptionId ? ` aria-describedby="${descriptionId}"` : ''
                     return `
         <label for="${inputId}" class="formdown-option-label" part="option-label">
-            <input type="radio" id="${inputId}" name="${name}" value="${escapeHtml(opt.value)}"${requiredAttr}${checkedAttr}${ariaAttr}${hideOtherAttr}>
+            <input type="radio" id="${inputId}"${formAttr} name="${name}" value="${escapeHtml(opt.value)}"${requiredAttr}${checkedAttr}${ariaAttr}${hideOtherAttr}>
             <span>${escapeHtml(optionLabel(opt))}</span>
         </label>`
                 }).join('\n')
@@ -706,7 +709,7 @@ ${fieldHTML}
                     const escaped = escapeHtml(v)
                     return `
         <label for="${inputId}" class="formdown-option-label" part="option-label">
-            <input type="radio" id="${inputId}" name="${name}" value="${escaped}" checked${ariaAttr} data-formdown-unlisted="true">
+            <input type="radio" id="${inputId}"${formAttr} name="${name}" value="${escaped}" checked${ariaAttr} data-formdown-unlisted="true">
             <span>${escaped}</span>
         </label>`
                 }).join('')
@@ -715,7 +718,7 @@ ${fieldHTML}
                 const otherRadioId = this.generateUniqueId(`${name}_other_radio`, defaultFormId)
                 const otherRadioHTML = allowOther ? `
         <label for="${otherRadioId}" class="formdown-option-label" part="option-label">
-            <input type="radio" id="${otherRadioId}" name="${name}" value="${radioOther}"${radioOther ? ' checked' : ''} ${descriptionId ? `aria-describedby="${descriptionId}"` : ''} data-formdown-other-radio="true">
+            <input type="radio" id="${otherRadioId}"${formAttr} name="${name}" value="${radioOther}"${radioOther ? ' checked' : ''} ${descriptionId ? `aria-describedby="${descriptionId}"` : ''} data-formdown-other-radio="true">
             <span>${escapeHtml(this.otherName(field))}:</span>
             <input type="text" placeholder="${escapeHtml(this.words.otherPlaceholder)}" class="formdown-other-input" data-formdown-other-for="${name}"${radioOther ? ` value="${radioOther}"` : ''}>
         </label>` : ''
@@ -757,7 +760,6 @@ ${radioInputsHTML}${unlistedRadiosHTML}${otherRadioHTML}
                     
                     const requiredAttr = required ? ' required' : ''
                     const checkedAttr = isChecked ? ' checked' : ''
-                    const formAttr = formId ? ` form="${formId}"` : ''
                     // `switch` is the HTML attribute; the role says the same where it is not yet supported
                     const roleAttr = isSwitch(field) ? ' role="switch"' : ''
                     
@@ -769,6 +771,8 @@ ${radioInputsHTML}${unlistedRadiosHTML}${otherRadioHTML}
     </label>${generateHelpText()}
 </div>`
                 } else {
+                    // HTML has no «at least one» for a group: `required` on a box asks for that very box, so a required
+                    // group carries it on none — `validateForm` (and so `<formdown-ui>`) asks for a choice.
                     // Checkbox group: a list of values names its choices as they are (a comma inside one
                     // included); text names them separated by commas.
                     const selectedValues = Array.isArray(value)
@@ -776,14 +780,12 @@ ${radioInputsHTML}${unlistedRadiosHTML}${otherRadioHTML}
                         : value ? String(value).split(',').map(v => v.trim()) : []
                     const checkboxInputsHTML = options.map((opt, index) => {
                         const inputId = this.generateUniqueId(`${name}_${index}`, defaultFormId)
-                        const isRequired = required && index === 0
                         const isChecked = selectedValues.includes(opt.value)
-                        const requiredAttr = isRequired ? ' required' : ''
                         const checkedAttr = isChecked ? ' checked' : ''
                         const ariaAttr = descriptionId ? ` aria-describedby="${descriptionId}"` : ''
                         return `
         <label for="${inputId}" class="formdown-option-label" part="option-label">
-            <input type="checkbox" id="${inputId}" name="${name}" value="${escapeHtml(opt.value)}"${requiredAttr}${checkedAttr}${ariaAttr}>
+            <input type="checkbox" id="${inputId}"${formAttr} name="${name}" value="${escapeHtml(opt.value)}"${checkedAttr}${ariaAttr}>
             <span>${escapeHtml(optionLabel(opt))}</span>
         </label>`
                     }).join('\n')
@@ -796,7 +798,7 @@ ${radioInputsHTML}${unlistedRadiosHTML}${otherRadioHTML}
                         const escaped = escapeHtml(v)
                         return `
         <label for="${inputId}" class="formdown-option-label" part="option-label">
-            <input type="checkbox" id="${inputId}" name="${name}" value="${escaped}" checked${ariaAttr} data-formdown-unlisted="true">
+            <input type="checkbox" id="${inputId}"${formAttr} name="${name}" value="${escaped}" checked${ariaAttr} data-formdown-unlisted="true">
             <span>${escaped}</span>
         </label>`
                     }).join('')
@@ -804,7 +806,7 @@ ${radioInputsHTML}${unlistedRadiosHTML}${otherRadioHTML}
                     const otherCheckboxId = this.generateUniqueId(`${name}_other_checkbox`, defaultFormId)
                     const otherCheckboxHTML = allowOther ? `
         <label for="${otherCheckboxId}" class="formdown-option-label" part="option-label">
-            <input type="checkbox" id="${otherCheckboxId}" name="${name}" value="${checkboxOther}"${checkboxOther ? ' checked' : ''} ${descriptionId ? `aria-describedby="${descriptionId}"` : ''} data-formdown-other-checkbox="true">
+            <input type="checkbox" id="${otherCheckboxId}"${formAttr} name="${name}" value="${checkboxOther}"${checkboxOther ? ' checked' : ''} ${descriptionId ? `aria-describedby="${descriptionId}"` : ''} data-formdown-other-checkbox="true">
             <span>${escapeHtml(this.otherName(field))}:</span>
             <input type="text" placeholder="${escapeHtml(this.words.otherPlaceholder)}" class="formdown-other-input" data-formdown-other-for="${name}"${checkboxOther ? ` value="${checkboxOther}"` : ''}>
         </label>` : ''

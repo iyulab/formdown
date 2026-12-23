@@ -10,6 +10,8 @@ All notable changes to the `@formdown/*` packages. The packages share one versio
 
 ### Fixed
 
+- Radio groups and checkbox groups are part of the browser's submission of their form. Their inputs did not say which form they belong to, so what was chosen was silently missing from it.
+- A required checkbox group no longer has `required` on its first box — in HTML that asks for that very box, not for any one of the group. `validate()` asks for at least one, as before.
 - `validateForm` refuses a `date` that does not exist, such as `2026-02-30`.
 - The React, Vue, Angular and Svelte examples pass the form as a string in `content`. Written between the tags of a template, as they were, the form lost its line breaks and showed its first field only.
 
