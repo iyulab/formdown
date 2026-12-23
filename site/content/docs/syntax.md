@@ -345,7 +345,7 @@ Options go in braces after the name; the marker after the colon says the kind of
 @email*: @[placeholder="your@email.com"]
 @subject: [placeholder="Message subject"]
 @message*: T5[placeholder="Your message here..."]
-@newsletter: [] Subscribe to our newsletter
+@newsletter(Subscribe to our newsletter): c[]
 @submit: [submit value="Send Message"]
 ```
 
@@ -364,13 +364,13 @@ Options go in braces after the name; the marker after the colon says the kind of
 ## Profile Details  
 @full_name*: []
 @birth_date: d[max="2006-01-01"]
-@gender: (Male,Female,Other,Prefer not to say)
+@gender{Male,Female,Other,Prefer not to say}: r[]
 @bio: T4[maxlength=500 placeholder="Tell us about yourself"]
 
 ## Preferences
-@interests: [Sports,Music,Travel,Technology,Gaming,Reading]
-@newsletter: [checked] Receive weekly newsletter
-@terms*: [] I agree to the [terms of service](/terms)
+@interests{Sports,Music,Travel,Technology,Gaming,Reading}: c[]
+@newsletter(Receive weekly newsletter): c[checked]
+@terms(I agree to the terms of service)*: c[]
 
 @submit: [submit value="Create Account"]
 ```
@@ -381,13 +381,13 @@ Options go in braces after the name; the marker after the colon says the kind of
 
 @form[action="/survey" method="POST"]
 
-@satisfaction: (Very Unsatisfied,Unsatisfied,Neutral,Satisfied,Very Satisfied=Neutral)
+@satisfaction{Very Unsatisfied,Unsatisfied,Neutral,Satisfied,Very Satisfied}: r[value="Neutral"]
 How satisfied are you with our service?
 
 @recommend: [range min=0 max=10 value=5]
 How likely are you to recommend us? (0-10)
 
-@improvements: [UI/UX,Performance,Features,Support,Documentation,*]
+@improvements{UI/UX,Performance,Features,Support,Documentation,*}: c[]
 What areas need improvement?
 
 @comments: T5[placeholder="Additional comments..."]

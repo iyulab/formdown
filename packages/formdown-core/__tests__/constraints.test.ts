@@ -114,3 +114,13 @@ describe('the README example', () => {
         expect(typedData({ n: '12' }, schema)).toEqual({ n: 12 })
     })
 })
+
+describe('a date that does not exist', () => {
+    const schema = getSchema('@when: [date]')
+    it.each(['2026-02-30', '2026-02-29', '2026-04-31', '2026-13-01'])('%s is refused', (when) => {
+        expect(validateForm({ when }, schema).errors).toHaveLength(1)
+    })
+    it.each(['2028-02-29', '2026-12-31', '0099-01-01'])('%s is taken', (when) => {
+        expect(validateForm({ when }, schema).errors).toEqual([])
+    })
+})

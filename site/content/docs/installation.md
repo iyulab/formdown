@@ -86,15 +86,15 @@ npm install @formdown/ui
 ```
 
 ```javascript
-// Import the component
 import '@formdown/ui';
+```
 
-// Use in your HTML/JSX
-<formdown-ui>
-    @name*: []
-    @email*: @[]
-    @submit: [submit label="Send"]
-</formdown-ui>
+```html
+<formdown-ui content="
+@name*: []
+@email*: @[]
+@submit: [submit label="Send"]
+"></formdown-ui>
 ```
 
 **Build Tool Support:**
@@ -127,6 +127,8 @@ npm install @formdown/editor
 
 ## Framework Integration
 
+Pass the form as a string in `content`. Written between the tags of a template it loses its line breaks — JSX, Vue, Angular and Svelte join the lines of a template into one — and each field needs its own line.
+
 ### React
 
 ```bash
@@ -137,17 +139,14 @@ npm install @formdown/ui
 // App.jsx
 import '@formdown/ui';
 
+const form = `
+@name*: []
+@email*: @[]
+@submit: [submit label="Send"]
+`;
+
 function ContactForm() {
-    return (
-        <formdown-ui>
-            {`
-            @name*: []
-            @email*: @[]
-            @message: T4[]
-            @submit: [submit label="Send Message"]
-            `}
-        </formdown-ui>
-    );
+    return <formdown-ui content={form} />;
 }
 ```
 
@@ -159,20 +158,19 @@ npm install @formdown/ui
 
 ```vue
 <!-- App.vue -->
-<template>
-    <formdown-ui>
-        @name*: []
-        @email*: @[]
-        @submit: [submit label="Send"]
-    </formdown-ui>
-</template>
-
-<script>
+<script setup>
 import '@formdown/ui';
-export default {
-    name: 'ContactForm'
-}
+
+const form = `
+@name*: []
+@email*: @[]
+@submit: [submit label="Send"]
+`;
 </script>
+
+<template>
+    <formdown-ui :content="form"></formdown-ui>
+</template>
 ```
 
 ### Angular
@@ -182,17 +180,22 @@ npm install @formdown/ui
 ```
 
 ```typescript
-// main.ts
+// app.component.ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import '@formdown/ui';
-```
 
-```html
-<!-- app.component.html -->
-<formdown-ui>
-    @name*: []
-    @email*: @[]
-    @submit: [submit label="Send"]
-</formdown-ui>
+@Component({
+    selector: 'app-root',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    template: '<formdown-ui [content]="form"></formdown-ui>',
+})
+export class AppComponent {
+    form = `
+@name*: []
+@email*: @[]
+@submit: [submit label="Send"]
+`;
+}
 ```
 
 Add to `angular.json`:
@@ -222,13 +225,15 @@ npm install @formdown/ui
 <!-- App.svelte -->
 <script>
     import '@formdown/ui';
+
+    const form = `
+@name*: []
+@email*: @[]
+@submit: [submit label="Send"]
+`;
 </script>
 
-<formdown-ui>
-    @name*: []
-    @email*: @[]
-    @submit: [submit label="Send"]
-</formdown-ui>
+<formdown-ui content={form}></formdown-ui>
 ```
 
 ## Package Overview

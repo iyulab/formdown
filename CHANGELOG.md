@@ -2,6 +2,17 @@
 
 All notable changes to the `@formdown/*` packages. The packages share one version.
 
+## Unreleased
+
+### Added
+
+- The diagnostic `text-after-field`: text after the closing bracket of a block field, which belongs to no field and is not shown, is reported instead of being dropped without a word. When it is another field — a framework joined the lines of a form into one, and only the first field was left — `fix` puts it on its own line. A note that starts with `//` or `#` is not reported.
+
+### Fixed
+
+- `validateForm` refuses a `date` that does not exist, such as `2026-02-30`.
+- The React, Vue, Angular and Svelte examples pass the form as a string in `content`. Written between the tags of a template, as they were, the form lost its line breaks and showed its first field only.
+
 ## 0.31.1
 
 ### Fixed

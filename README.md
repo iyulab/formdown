@@ -47,13 +47,14 @@ npm install @formdown/ui
 
 ```javascript
 import '@formdown/ui';
+```
 
-// Use in your HTML/JSX
-<formdown-ui>
-    @name*: []
-    @email*: @[]
-    @submit: [submit]
-</formdown-ui>
+```html
+<formdown-ui content="
+@name*: []
+@email*: @[]
+@submit: [submit]
+"></formdown-ui>
 ```
 
 ### Examples
@@ -84,11 +85,11 @@ import '@formdown/ui';
 
 ## 📦 Packages
 
-| Package | Size | Description | Architecture |
-|---------|------|-------------|--------------|
-| **@formdown/core** | ~15KB | Complete Core modules | FormManager + 4 Core modules |
-| **@formdown/ui** | ~45KB | Optimized web components | 100% Core delegation |
-| **@formdown/editor** | ~65KB | Enhanced editor | EventOrchestrator integration |
+| Package | Description | Architecture |
+|---------|-------------|--------------|
+| **@formdown/core** | Complete Core modules | FormManager + 4 Core modules |
+| **@formdown/ui** | Optimized web components | 100% Core delegation |
+| **@formdown/editor** | Enhanced editor | EventOrchestrator integration |
 
 ## 📚 Documentation
 
@@ -113,49 +114,63 @@ import '@formdown/ui';
 
 ## 🛠️ Framework Integration
 
+Pass the form as a string in `content`. Written between the tags of a template it loses its line breaks — JSX, Vue, Angular and Svelte join the lines of a template into one — and each field needs its own line.
+
 ### React
+
 ```jsx
+// App.jsx
 import '@formdown/ui';
 
+const form = `
+@name*: []
+@email*: @[]
+@submit: [submit label="Send"]
+`;
+
 function ContactForm() {
-    return (
-        <formdown-ui>
-            @name*: []
-            @email*: @[]
-            @submit: [submit]
-        </formdown-ui>
-    );
+    return <formdown-ui content={form} />;
 }
 ```
 
 ### Vue
-```vue
-<template>
-    <formdown-ui>
-        @name*: []
-        @email*: @[]
-        @submit: [submit]
-    </formdown-ui>
-</template>
 
-<script>
+```vue
+<!-- App.vue -->
+<script setup>
 import '@formdown/ui';
-export default { name: 'ContactForm' }
+
+const form = `
+@name*: []
+@email*: @[]
+@submit: [submit label="Send"]
+`;
 </script>
+
+<template>
+    <formdown-ui :content="form"></formdown-ui>
+</template>
 ```
 
 ### Angular
+
 ```typescript
-// main.ts
+// app.component.ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import '@formdown/ui';
-```
-```html
-<!-- component.html -->
-<formdown-ui>
-    @name*: []
-    @email*: @[]
-    @submit: [submit]
-</formdown-ui>
+
+@Component({
+    selector: 'app-root',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    template: '<formdown-ui [content]="form"></formdown-ui>',
+})
+export class AppComponent {
+    form = `
+@name*: []
+@email*: @[]
+@submit: [submit label="Send"]
+`;
+}
 ```
 
 ## 🚀 Features Showcase

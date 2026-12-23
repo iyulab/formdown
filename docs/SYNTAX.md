@@ -1057,6 +1057,7 @@ const { forms, diagnostics } = parseFormdown('@1st: [text]\n\n___@a and ___@a')
 | `unterminated-attributes` | error | A field opens `[` without a closing `]` on the same line |
 | `unterminated-quoted-value` | error | A quoted attribute value is not closed on the same line |
 | `unrecognized-field` | warning | A line shaped like a block field that is not read as one, so it shows as text: a shape the parser does not read (`@size: zz[]`), or a type and attributes written without their brackets (`@due: date`, `@kind: select options="a,b"`). The message says how to write it, and `fix` holds that text to put in place of `span` (`@due: [date]`, `@browser{Chrome,Firefox}: r[]`) |
+| `text-after-field` | warning | Text follows the closing bracket of a block field. It belongs to no field and is not shown: write it as the field's label (`@terms(I agree): [checkbox]`), and write each field on its own line — `fix` puts a second field on the next one. A note that starts with `//` or `#` is not reported |
 | `duplicate-field-name` | warning | A name is used by more than one field. All occurrences are kept; each one after the first is reported, with `field` and its `span` |
 | `invalid-condition` | warning | A conditional attribute (`visible-if`, `hidden-if`, `enabled-if`, `disabled-if`, `required-if`) whose value is not a condition, e.g. `visible-if="a == 1"`. The field is kept without that condition |
 | `condition-unknown-field` | warning | A condition names a field the form does not have, so it never holds (or, negated, always does) |
@@ -1147,6 +1148,13 @@ const schema = getSchema(formdownContent)
 const result = validateForm(formData, schema)
 // Returns: { isValid: false, errors: [...] }
 ```
+
+`validateForm` checks `required`, the format of `number`, `range`, `email`, `url`, `tel` and `date`, `min`/`max` of numbers and dates, `minlength`/`maxlength`, `pattern`, and the validator of a registered field type. It does not check these — a browser does while the form is filled in, but a server that receives the data has to check them itself:
+
+- a value that is not one of the options of a `select`, `radio` or `checkbox` field
+- `step`
+- `accept` and the size of a `file`
+- the format and `min`/`max` of `time`, `datetime-local`, `month` and `week`
 
 ### FormdownUI Component Integration
 

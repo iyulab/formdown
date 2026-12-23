@@ -235,7 +235,7 @@ I prefer ___@color{Red,Blue,Green}: s[] as my favorite color.
 @phone(Phone Number): %[]
 @subject: []
 @message(Your Message)*: T5[]
-@newsletter: c[] Subscribe to newsletter
+@newsletter(Subscribe to newsletter): c[]
 ```
 
 ### User Registration
@@ -249,7 +249,7 @@ I prefer ___@color{Red,Blue,Green}: s[] as my favorite color.
 @age: #[min=13 max=120]
 @country{USA,Canada,UK,Other}: s[]
 @interests{Sports,Music,Tech,Gaming}: c[]
-@terms*: c[] I agree to terms
+@terms(I agree to terms)*: c[]
 ```
 
 ### Survey Form
@@ -277,7 +277,7 @@ I prefer ___@color{Red,Blue,Green}: s[] as my favorite color.
 @age: #[min=18 max=100]
 @bio: T5[maxlength=500]
 @country{USA,Canada,UK,Other}: s[]
-@newsletter: [checked] Subscribe
+@newsletter(Subscribe): c[checked]
 ```
 
 ## Best Practices

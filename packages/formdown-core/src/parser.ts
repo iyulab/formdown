@@ -17,14 +17,14 @@ const SHORTHAND_MARKERS = [
     pattern(String.raw`^@${NAME}[^:]*(?:<->|->)\s*${TARGET}\s*:\s*${TYPE_MARKER}\d*\[`) // FK relation + type marker
 ]
 
-/** Standard block syntax: @name(Label) [-> Target]: [type attributes] */
-const BLOCK_FIELD = pattern(String.raw`^@(${NAME})(?:${LABEL})?\s*${RELATION}:\s*${ATTRIBUTES}.*$`)
+/** Standard block syntax: @name(Label) [-> Target]: [type attributes]. The last group of each block pattern is what follows the brackets. */
+const BLOCK_FIELD = pattern(String.raw`^@(${NAME})(?:${LABEL})?\s*${RELATION}:\s*${ATTRIBUTES}(.*)$`)
 
 /** Shorthand block syntax: @name*{content}(Label) [-> Target]: marker[attributes] */
-const SHORTHAND_BLOCK_FIELD = pattern(String.raw`^@(${NAME})(\*)?(?:\{(.*?)\})?(?:${LABEL})?\s*${RELATION}:\s*(?:(dt|d|[#@%&t?TrscRFCMW$])(\d*)?)?${ATTRIBUTES}.*$`)
+const SHORTHAND_BLOCK_FIELD = pattern(String.raw`^@(${NAME})(\*)?(?:\{(.*?)\})?(?:${LABEL})?\s*${RELATION}:\s*(?:(dt|d|[#@%&t?TrscRFCMW$])(\d*)?)?${ATTRIBUTES}(.*)$`)
 
 /** Shorthand block syntax with the label first: @name(Label)*{content} [-> Target]: marker[attributes] */
-const SHORTHAND_BLOCK_FIELD_LABEL_FIRST = pattern(String.raw`^@(${NAME})(?:${LABEL})?(\*)?(?:\{(.*?)\})?\s*${RELATION}:\s*(?:(dt|d|[#@%&t?TrscRFCMW$])(\d*)?)?${ATTRIBUTES}.*$`)
+const SHORTHAND_BLOCK_FIELD_LABEL_FIRST = pattern(String.raw`^@(${NAME})(?:${LABEL})?(\*)?(?:\{(.*?)\})?\s*${RELATION}:\s*(?:(dt|d|[#@%&t?TrscRFCMW$])(\d*)?)?${ATTRIBUTES}(.*)$`)
 
 /** The types a field can be given by name in its brackets, `[select …]`. */
 const INPUT_TYPES = ['text', 'email', 'password', 'number', 'tel', 'url', 'search',
@@ -64,6 +64,7 @@ export class FormdownParser {
     private defaultFormCreated = false
     private diagnostics: Diagnostic[] = []
     private lineStarts: number[] = []
+    private sourceLines: string[] = []
     private currentLine = 0
     private markedInlineFields: Field[] = []
     /** Conditional attributes whose value could not be read, reported once every field is known. */
@@ -131,6 +132,7 @@ export class FormdownParser {
         const lines = content.split('\n')
         const cleanedLines: string[] = []
 
+        this.sourceLines = lines
         this.lineStarts = []
         let offset = 0
         for (const line of lines) {
@@ -342,8 +344,9 @@ export class FormdownParser {
         const match = trimmedLine.match(BLOCK_FIELD)
         if (!match) return null
 
-        const [, name, customLabel, arrow, relationTarget, typeAndAttributes] = match
+        const [, name, customLabel, arrow, relationTarget, typeAndAttributes, trailing] = match
         const field = this.createField(name, customLabel, typeAndAttributes)
+        if (field) this.checkTextAfterField(name, trailing)
 
         // Attach relation metadata if FK syntax was used
         if (field && relationTarget) {
@@ -371,8 +374,8 @@ export class FormdownParser {
             shorthandMatch = line.match(SHORTHAND_BLOCK_FIELD_LABEL_FIRST)
             if (shorthandMatch) {
                 // Reorder to match expected destructuring: [, name, requiredMarker, content, customLabel, arrow, relationTarget, typeMarker, rowsOrModifier, attributes]
-                const [, name, customLabel, requiredMarker, content, arrow, relationTarget, typeMarker, rowsOrModifier, attributes] = shorthandMatch
-                shorthandMatch = [shorthandMatch[0], name, requiredMarker, content, customLabel, arrow, relationTarget, typeMarker, rowsOrModifier, attributes]
+                const [, name, customLabel, requiredMarker, content, arrow, relationTarget, typeMarker, rowsOrModifier, attributes, trailing] = shorthandMatch
+                shorthandMatch = [shorthandMatch[0], name, requiredMarker, content, customLabel, arrow, relationTarget, typeMarker, rowsOrModifier, attributes, trailing]
             }
         }
 
@@ -380,7 +383,7 @@ export class FormdownParser {
             return null
         }
 
-        const [, name, requiredMarker, content, customLabel, arrow, relationTarget, typeMarker, rowsOrModifier, attributes] = shorthandMatch
+        const [, name, requiredMarker, content, customLabel, arrow, relationTarget, typeMarker, rowsOrModifier, attributes, trailing] = shorthandMatch
 
         // Only process as shorthand if it has shorthand features (required marker, content defined, custom label, type marker, rows, or relation)
         // Note: content === '' (empty string) is different from content === undefined (no braces)
@@ -390,6 +393,7 @@ export class FormdownParser {
 
         // Convert shorthand to standard field
         const field = this.convertShorthandToField(name, requiredMarker, content, customLabel, typeMarker || '', rowsOrModifier, attributes)
+        if (field) this.checkTextAfterField(name, trailing)
 
         // Attach relation metadata if FK syntax was used
         if (field && relationTarget) {
@@ -917,6 +921,24 @@ export class FormdownParser {
             `This line looks like the field "${name}" but is not read as one, so it shows as text. Its type and attributes go in brackets: ${fix}`,
             line.indexOf(trimmed), trimmed.length, 'warning')
         Object.assign(this.diagnostics[this.diagnostics.length - 1], { field: name, fix })
+    }
+
+    /**
+     * Text after a block field's closing bracket belongs to no field and is not shown. A note (`// …`, `# …`)
+     * is meant for whoever reads the source; anything else is reported, another field on the line above all —
+     * a framework that joins the lines of its template leaves only the first field of a form.
+     */
+    private checkTextAfterField(name: string, trailing: string): void {
+        const text = trailing.trim()
+        if (text === '' || /^(?:\/\/|#)/.test(text)) return
+        const line = this.sourceLines[this.currentLine] ?? ''
+        const isField = text.startsWith('@')
+        this.report('text-after-field',
+            isField
+                ? `The text after the field "${name}" looks like another field, but only the first field of a line is read. Write each field on its own line`
+                : `The text after the field "${name}" is not shown. To caption the field, write it as its label: @${name}(…): […]`,
+            line.trimEnd().length - text.length, text.length, 'warning')
+        Object.assign(this.diagnostics[this.diagnostics.length - 1], { field: name, ...(isField && { fix: `\n${text}` }) })
     }
 
     /** Inline field markers that cannot become fields. */
