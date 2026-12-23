@@ -12,6 +12,7 @@ All notable changes to the `@formdown/*` packages. The packages share one versio
 
 - Radio groups and checkbox groups are part of the browser's submission of their form. Their inputs did not say which form they belong to, so what was chosen was silently missing from it.
 - A required checkbox group no longer has `required` on its first box — in HTML that asks for that very box, not for any one of the group. `validate()` asks for at least one, as before.
+- The default error color is `#dc2626` (was `#ef4444`): error text on the default background had a contrast of 3.8:1, below the 4.5:1 of WCAG AA. `--formdown-error-color` still sets it.
 - `validateForm` refuses a `date` that does not exist, such as `2026-02-30`.
 - The React, Vue, Angular and Svelte examples pass the form as a string in `content`. Written between the tags of a template, as they were, the form lost its line breaks and showed its first field only.
 

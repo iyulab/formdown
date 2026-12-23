@@ -537,24 +537,24 @@ export const formdownStyles = css`
    * Validation States
    * ======================================== */
   .error {
-    color: var(--formdown-error-color, #ef4444);
+    color: var(--formdown-error-color, #dc2626);
     font-size: var(--formdown-font-size-sm, 0.875rem);
     margin-top: var(--formdown-spacing-sm, 0.5rem);
     display: block;
   }
 
   .field-error {
-    border-color: var(--formdown-error-color, #ef4444) !important;
+    border-color: var(--formdown-error-color, #dc2626) !important;
     box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.1) !important;
   }
 
   .field-error:focus {
-    border-color: var(--formdown-error-color, #ef4444) !important;
+    border-color: var(--formdown-error-color, #dc2626) !important;
     box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1) !important;
   }
 
   .validation-error-message {
-    color: var(--formdown-error-color, #ef4444);
+    color: var(--formdown-error-color, #dc2626);
     font-size: var(--formdown-font-size-xs, 0.75rem);
     margin-top: var(--formdown-spacing-xs, 0.25rem);
     display: block;
