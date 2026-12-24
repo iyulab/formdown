@@ -36,6 +36,16 @@ test('is shown as text when the host asks to escape it, with the form still draw
   expect(root.querySelector('[data-field-name="요청"]')).not.toBeNull()
 })
 
+test('runs nothing from the attributes of a field when escaped', async () => {
+  const ui = await mount((u) => {
+    u.setAttribute('body-html', 'escape')
+    u.content = '@a: [text onfocus="alert(1)" style="position:fixed"]\n@[button "<img src=x>"]'
+  })
+  const input = ui.shadowRoot!.querySelector('input[name="a"]')!
+  expect(input.hasAttribute('onfocus') || input.hasAttribute('style')).toBe(false)
+  expect(ui.shadowRoot!.querySelector('img')).toBeNull()
+})
+
 test('is drawn again when the host changes its mind', async () => {
   const ui = await mount((u) => (u.content = content))
   ui.bodyHtml = 'escape'

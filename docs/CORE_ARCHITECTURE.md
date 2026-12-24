@@ -151,7 +151,7 @@ const schema = getSchema(formdownContent)
 
 ### HTML Written in the Body
 
-The Markdown around the fields may contain HTML, and by default it is rendered as written, as CommonMark does. For a form someone else wrote (read from a shared folder, sent by a user), pass `html: 'escape'`: HTML in the body is shown as text, and a Markdown link or image to a `javascript:`, `vbscript:` or `data:` address keeps its text and loses its link. The form's own fields are generated either way.
+The Markdown around the fields may contain HTML, and by default it is rendered as written, as CommonMark does. For a form someone else wrote (read from a shared folder, sent by a user), pass `html: 'escape'`: HTML in the body is shown as text, and a Markdown link or image to a `javascript:`, `vbscript:` or `data:` address keeps its text and loses its link. The form's own fields are generated either way; in an escaped form they lose event handlers (`on…`), `style`, `srcdoc` and addresses of those kinds, and so does `@form`. Its `action` to another site stays: whether to submit is the host's choice.
 
 ```typescript
 const html = generateFormHTML(formdownContent, { html: 'escape' })

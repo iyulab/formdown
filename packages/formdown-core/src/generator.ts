@@ -6,6 +6,7 @@ import { getDefaultExtensionManager } from './extensions/extension-manager.js'
 import type { HookContext } from './extensions/types.js'
 import { escapeHtml } from './escape.js'
 import { bodyHtml, type BodyHtml } from './body-html.js'
+import { inertField, inertForm } from './untrusted.js'
 import { defaultWords, type FormWords } from './words.js'
 
 /** Generation returns markup only, so a failing hook is reported as a console warning. */
@@ -210,11 +211,12 @@ export class FormdownGenerator {
         this.fieldCounter = 0
 
         const markdownHTML = content.markdown ? bodyHtml(content.markdown, bodyHtmlAs) : ''
+        const untrusted = bodyHtmlAs === 'escape'
         // Use Hidden Form Architecture as the default behavior
         return this.processContentWithHiddenForms(
             markdownHTML,
-            content.forms,
-            content.formDeclarations || [],
+            untrusted ? content.forms.map(inertField) : content.forms,
+            untrusted ? (content.formDeclarations || []).map(inertForm) : content.formDeclarations || [],
             content.datalistDeclarations || [],
             content.groupDeclarations || []
         )
@@ -265,14 +267,14 @@ export class FormdownGenerator {
         groupDeclarations.forEach(group => {
             const placeholder = `<!--FORMDOWN_GROUP_START_${group.id}-->`
             const groupStartHTML = this.generateGroupStartHTML(group)
-            result = result.replace(new RegExp(this.escapeRegex(placeholder), 'g'), groupStartHTML)
+            result = result.replace(new RegExp(this.escapeRegex(placeholder), 'g'), () => groupStartHTML)
         })
 
         // Process group end placeholders
         groupDeclarations.forEach(group => {
             const placeholder = `<!--FORMDOWN_GROUP_END_${group.id}-->`
             const groupEndHTML = '</fieldset>'
-            result = result.replace(new RegExp(this.escapeRegex(placeholder), 'g'), groupEndHTML)
+            result = result.replace(new RegExp(this.escapeRegex(placeholder), 'g'), () => groupEndHTML)
         })
 
         // Process inline fields first with form context
@@ -280,7 +282,7 @@ export class FormdownGenerator {
             const placeholder = `<!--FORMDOWN_FIELD_${fields.indexOf(field)}-->`
             const defaultFormId = formContext.get(field)
             const fieldHTML = this.renderField(field, this.generateInlineFieldHTML(field, defaultFormId))
-            result = result.replace(new RegExp(this.escapeRegex(placeholder), 'g'), fieldHTML)
+            result = result.replace(new RegExp(this.escapeRegex(placeholder), 'g'), () => fieldHTML)
         })
 
         // Process block fields with form context
@@ -289,7 +291,7 @@ export class FormdownGenerator {
             const placeholder = `<!--FORMDOWN_FIELD_${fieldIndex}-->`
             const defaultFormId = formContext.get(field)
             const fieldHTML = this.renderField(field, this.generateStandaloneFieldHTML(field, defaultFormId))
-            result = result.replace(new RegExp(this.escapeRegex(placeholder), 'g'), fieldHTML)
+            result = result.replace(new RegExp(this.escapeRegex(placeholder), 'g'), () => fieldHTML)
         })
 
         // Prepend hidden forms and datalist elements to the beginning of the HTML
@@ -347,7 +349,7 @@ export class FormdownGenerator {
         inlineFields.forEach((field, index) => {
             const placeholder = `<!--FORMDOWN_FIELD_${fields.indexOf(field)}-->`
             const fieldHTML = this.renderField(field, this.generateInlineFieldHTML(field))
-            result = result.replace(new RegExp(placeholder, 'g'), fieldHTML)
+            result = result.replace(new RegExp(placeholder, 'g'), () => fieldHTML)
         })
 
         // Process block fields - replace each field at its original position
@@ -355,7 +357,7 @@ export class FormdownGenerator {
             const fieldIndex = fields.indexOf(field)
             const placeholder = `<!--FORMDOWN_FIELD_${fieldIndex}-->`
             const fieldHTML = this.renderField(field, this.generateStandaloneFieldHTML(field))
-            result = result.replace(new RegExp(placeholder, 'g'), fieldHTML)
+            result = result.replace(new RegExp(placeholder, 'g'), () => fieldHTML)
         })
 
         return result
@@ -370,7 +372,7 @@ export class FormdownGenerator {
             const fieldHTML = this.renderField(field, this.generateStandaloneFieldHTML(field))
             result = result.replace(
                 new RegExp(placeholder, 'g'),
-                fieldHTML
+                () => fieldHTML
             )
         })
 
@@ -412,7 +414,7 @@ ${fieldHTML}
 <div class="formdown-field-container">
 <div class="formdown-field">
     <label for="${fieldId}">${escapeHtml(displayLabel)}${requiredMark}</label>
-    ${fieldHTML.replace(/id="[^"]*"/, `id="${fieldId}"`).replace(/form="[^"]*"/, formId ? `form="${formId}"` : '')}
+    ${fieldHTML.replace(/id="[^"]*"/, () => `id="${fieldId}"`).replace(/form="[^"]*"/, () => formId ? `form="${escapeHtml(formId)}"` : '')}
 </div>
 </div>`
     }
@@ -757,7 +759,7 @@ ${radioInputsHTML}${unlistedRadiosHTML}${otherRadioHTML}
                     
                     const requiredAttr = required ? ' required' : ''
                     const checkedAttr = isChecked ? ' checked' : ''
-                    const formAttr = formId ? ` form="${formId}"` : ''
+                    const formAttr = formId ? ` form="${escapeHtml(formId)}"` : ''
                     // `switch` is the HTML attribute; the role says the same where it is not yet supported
                     const roleAttr = isSwitch(field) ? ' role="switch"' : ''
                     
@@ -832,8 +834,8 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
                 return `
 <div ${fieldWrapperAttrs} part="field">
     <label for="${fieldId}" part="label">${labelHtml}${required ? ' *' : ''}</label>
-    <input type="range" ${attrString} value="${rangeValue}" part="input range-input">
-    <output for="${fieldId}" class="formdown-range-output" part="range-output">${rangeValue}</output>${generateHelpText()}
+    <input type="range" ${attrString} value="${escapeHtml(rangeValue)}" part="input range-input">
+    <output for="${fieldId}" class="formdown-range-output" part="range-output">${escapeHtml(rangeValue)}</output>${generateHelpText()}
 </div>`
 
             case 'file':
@@ -865,7 +867,7 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
 </div>`
 
             case 'submit':
-                const submitFormAttr = formId ? ` form="${formId}"` : ''
+                const submitFormAttr = formId ? ` form="${escapeHtml(formId)}"` : ''
                 const submitButtonAttrs = Object.entries(attributes || {})
                     .filter(([key]) => !['form'].includes(key)) // exclude form attr as it's handled separately
                     .map(([key, value]) => {
@@ -877,10 +879,10 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
                     .filter(Boolean)
                     .join(' ')
                 const submitAttrString = submitButtonAttrs ? ` ${submitButtonAttrs}` : ''
-                return `<button type="submit" id="${fieldId}"${submitFormAttr}${submitAttrString} part="button submit-button">${field.label || 'Submit'}</button>`
+                return `<button type="submit" id="${fieldId}"${submitFormAttr}${submitAttrString} part="button submit-button">${escapeHtml(field.label || 'Submit')}</button>`
 
             case 'reset':
-                const resetFormAttr = formId ? ` form="${formId}"` : ''
+                const resetFormAttr = formId ? ` form="${escapeHtml(formId)}"` : ''
                 const resetButtonAttrs = Object.entries(attributes || {})
                     .filter(([key]) => !['form'].includes(key))
                     .map(([key, value]) => {
@@ -892,12 +894,12 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
                     .filter(Boolean)
                     .join(' ')
                 const resetAttrString = resetButtonAttrs ? ` ${resetButtonAttrs}` : ''
-                return `<button type="reset" id="${fieldId}"${resetFormAttr}${resetAttrString} part="button reset-button">${field.label || 'Reset'}</button>`
+                return `<button type="reset" id="${fieldId}"${resetFormAttr}${resetAttrString} part="button reset-button">${escapeHtml(field.label || 'Reset')}</button>`
 
             case 'button':
                 // Handle action elements created with @[button "Label"] syntax
                 const buttonType = attributes?.type || 'button'
-                const buttonFormAttr = formId ? ` form="${formId}"` : ''
+                const buttonFormAttr = formId ? ` form="${escapeHtml(formId)}"` : ''
                 const buttonAttrs = Object.entries(attributes || {})
                     .filter(([key]) => !['form', 'type'].includes(key))
                     .map(([key, value]) => {
@@ -909,13 +911,13 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
                     .filter(Boolean)
                     .join(' ')
                 const buttonAttrString = buttonAttrs ? ` ${buttonAttrs}` : ''
-                return `<button type="${buttonType}" id="${fieldId}"${buttonFormAttr}${buttonAttrString} part="button">${field.label || 'Button'}</button>`
+                return `<button type="${escapeHtml(buttonType)}" id="${fieldId}"${buttonFormAttr}${buttonAttrString} part="button">${escapeHtml(field.label || 'Button')}</button>`
 
             case 'image':
                 // Handle image input type @[image "alt text" src="/path"]
                 const imageSrc = attributes?.src || ''
                 const imageAlt = attributes?.alt || field.label || 'Submit'
-                const imageFormAttr = formId ? ` form="${formId}"` : ''
+                const imageFormAttr = formId ? ` form="${escapeHtml(formId)}"` : ''
                 const imageAttrs = Object.entries(attributes || {})
                     .filter(([key]) => !['form', 'src', 'alt', 'type'].includes(key))
                     .map(([key, value]) => {
@@ -927,7 +929,7 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
                     .filter(Boolean)
                     .join(' ')
                 const imageAttrString = imageAttrs ? ` ${imageAttrs}` : ''
-                return `<input type="image" id="${fieldId}" src="${imageSrc}" alt="${imageAlt}"${imageFormAttr}${imageAttrString}>`
+                return `<input type="image" id="${fieldId}" src="${escapeHtml(imageSrc)}" alt="${escapeHtml(imageAlt)}"${imageFormAttr}${imageAttrString}>`
 
             default:
                 return `
@@ -982,7 +984,7 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
         }
 
         const attrString = allAttrs.filter(Boolean).join(' ')
-        return `<form hidden id="${form.id}" ${attrString}></form>\n`
+        return `<form hidden id="${escapeHtml(form.id)}" ${attrString}></form>\n`
     }
 
     /**
@@ -1008,7 +1010,7 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
             .map(option => `<option value="${escapeHtml(option)}">${escapeHtml(option)}</option>`)
             .join('')
 
-        return `<datalist id="${datalist.id}">${optionsHTML}</datalist>\n`
+        return `<datalist id="${escapeHtml(datalist.id)}">${optionsHTML}</datalist>\n`
     }
 
     /**

@@ -2,6 +2,17 @@
 
 All notable changes to the `@formdown/*` packages. The packages share one version.
 
+## Unreleased
+
+### Security
+
+- A form drawn with `html: 'escape'` (`body-html="escape"`) could still run a script from its fields: an event handler written as an attribute (`onfocus="…"`) reached the page. In such a form, event handlers, `style`, `srcdoc` and `javascript:`, `vbscript:` or `data:` addresses are now left out of fields and form declarations, and a layout value (`width`, `span`, `columns`, `--*`) that carries more than one declaration is dropped. A Markdown link whose scheme is hidden behind character references loses its link too.
+- In any form, the label and type of a button, the address and text of an image field, a range's value, and the ids of forms and datalists are escaped. They were written into the HTML as they were, so `@[button "<b>Go</b>"]` now shows its markup as text, as other labels do.
+
+### Fixed
+
+- `$&`, `$'` and the like in a label, placeholder or value were read as parts of a replacement and pulled in the text around the field. They are kept as written.
+
 ## 0.31.1
 
 ### Fixed
