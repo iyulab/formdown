@@ -160,3 +160,34 @@ describe('a line that looks like a field but is not read as one', () => {
         expect(codes('@open: [text placeholder="x"')).not.toContain('unrecognized-field')
     })
 })
+
+describe('text after the brackets of a block field', () => {
+    it('is reported when the lines of a form were joined into one, and the fix separates them', () => {
+        const source = '@name*: [] @email*: @[] @submit: [submit]'
+        const parsed = parseFormdown(source)
+        expect(parsed.forms.map(f => f.name)).toEqual(['name'])
+        const [d] = parsed.diagnostics!
+        expect(d).toMatchObject({ code: 'text-after-field', severity: 'warning', field: 'name' })
+        expect(source.slice(d.span!.start, d.span!.end)).toBe('@email*: @[] @submit: [submit]')
+        const once = source.slice(0, d.span!.start) + d.fix + source.slice(d.span!.end)
+        const [next] = parseFormdown(once).diagnostics!
+        const twice = once.slice(0, next.span!.start) + next.fix + once.slice(next.span!.end)
+        expect(parseFormdown(twice).forms.map(f => f.name)).toEqual(['name', 'email', 'submit'])
+        expect(parseFormdown(twice).diagnostics).toEqual([])
+    })
+
+    it('is reported for a caption, which belongs in the label', () => {
+        const source = 'Intro\r\n  @terms: [checkbox required] I agree  \r\n'
+        const [d] = parseFormdown(source).diagnostics!
+        expect(d).toMatchObject({ code: 'text-after-field', field: 'terms' })
+        expect(source.slice(d.span!.start, d.span!.end)).toBe('I agree')
+        expect(d.message).toContain('@terms(')
+        expect(d.fix).toBeUndefined()
+    })
+
+    it('is not reported for a note or for nothing', () => {
+        for (const line of ['@a: []', '@a: []   ', '@a: [text] // a note', '@a*: []  # a note', '@a: [text data-x="] b"]']) {
+            expect(parseFormdown(line).diagnostics).toEqual([])
+        }
+    })
+})

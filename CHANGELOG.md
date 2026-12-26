@@ -4,6 +4,11 @@ All notable changes to the `@formdown/*` packages. The packages share one versio
 
 ## Unreleased
 
+### Added
+
+- `docs/CONFORMANCE.md` — each field type held against HTML's constraint validation, value by value, and what an automatic accessibility check finds in a form with every type. The page is its own test.
+- The diagnostic `text-after-field`: text after the closing bracket of a block field, which belongs to no field and is not shown, is reported instead of being dropped without a word. When it is another field — a framework joined the lines of a form into one, and only the first field was left — `fix` puts it on its own line. A note that starts with `//` or `#` is not reported.
+
 ### Removed
 
 - `FormManager`'s `form-submit` event, which it declared and never fired — a form manager does not submit. `<formdown-ui>`'s `form-submit` is the submission event.
@@ -13,6 +18,11 @@ All notable changes to the `@formdown/*` packages. The packages share one versio
 - `<formdown-ui>` fires `form-submit`, as documented. A form submitted by its submit button, Enter or `requestSubmit()` is validated first: one that fails is not submitted and shows its errors; one that passes fires `form-submit` with `detail.formData` and `detail.formId`, and the event is cancelable. Where the content declares several forms, only the submitted form's fields are validated, show errors and are in `detail.formData` — another form's empty required field does not block it. The browser submits the form only when the form declares an `action` and the event is not cancelled — before, the event never fired and every submission left the page.
 - Inline fields are part of the browser's submission of their form, under their names, as block fields are (one turned off by a condition is left out, as a disabled control is). They were silently missing from it. The syntax guide now says what an inline field is: text one types into, so a typed one (`date`, `number`, …) is checked by `validate()` but offers no picker — write a block field for that.
 - The form made for fields when none is declared no longer carries `action="."` and `method="GET"`, which no one wrote. `generateFormHTML` renders it as `<form hidden id="formdown-form-default"></form>`; on its own, such a form submits to the page itself (the browser's default) instead of the page's folder.
+- Radio groups and checkbox groups are part of the browser's submission of their form. Their inputs did not say which form they belong to, so what was chosen was silently missing from it.
+- A required checkbox group no longer has `required` on its first box — in HTML that asks for that very box, not for any one of the group. `validate()` asks for at least one, as before.
+- The default error color is `#dc2626` (was `#ef4444`): error text on the default background had a contrast of 3.8:1, below the 4.5:1 of WCAG AA. `--formdown-error-color` still sets it.
+- `validateForm` refuses a `date` that does not exist, such as `2026-02-30`.
+- The React, Vue, Angular and Svelte examples pass the form as a string in `content`. Written between the tags of a template, as they were, the form lost its line breaks and showed its first field only.
 
 ## 0.31.2
 

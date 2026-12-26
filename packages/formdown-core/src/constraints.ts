@@ -151,7 +151,7 @@ function brokenRules(value: unknown, field: ConstraintField, messages: Partial<V
             if (!telForm.test(text)) return [broke('tel')]
             break
         case 'date': {
-            if (!dateForm.test(text) || Number.isNaN(Date.parse(text))) return [broke('date')]
+            if (!isCalendarDate(text)) return [broke('date')]
             // ISO dates order as text.
             const min = typeof rules.min === 'string' && dateForm.test(rules.min) ? rules.min : undefined
             const max = typeof rules.max === 'string' && dateForm.test(rules.max) ? rules.max : undefined
@@ -176,6 +176,13 @@ function brokenRules(value: unknown, field: ConstraintField, messages: Partial<V
     }
 
     return errors
+}
+
+/** Whether `text` is an ISO date that exists: `Date.parse` alone takes 30 February for 2 March. */
+function isCalendarDate(text: string): boolean {
+    if (!dateForm.test(text)) return false
+    const time = Date.parse(text)
+    return !Number.isNaN(time) && new Date(time).toISOString().startsWith(text)
 }
 
 /** Whether `value` matches `pattern` as a whole, the way the HTML `pattern` attribute does. */

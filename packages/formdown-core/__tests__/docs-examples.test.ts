@@ -2,7 +2,7 @@
  * Every field line in the documentation's formdown examples (the README, docs/, the site's docs and its
  * sample files) is one the parser reads. A line shaped like a field that it does not read is reported as
  * `unrecognized-field` — the documentation would be teaching a syntax that leaves a form without
- * the field. Example annotations (`// …`, `→ …`, ` # …` after two spaces) are not part of the line.
+ * the field. Text after the field's brackets is reported as `text-after-field` — the page would not show it. Example annotations (`// …`, `→ …`, ` # …` after two spaces) are not part of the line.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -35,11 +35,26 @@ test('the documentation shows only field lines the parser reads', () => {
     for (const path of roots.flatMap(files)) {
         for (const line of exampleLines(path)) {
             lines++
-            if (parseFormdown(line).diagnostics!.some((d) => d.code === 'unrecognized-field')) {
+            if (parseFormdown(line).diagnostics!.some((d) => d.code === 'unrecognized-field' || d.code === 'text-after-field')) {
                 unread.push(`${path.slice(repo.length + 1)}: ${line}`)
             }
         }
     }
     expect(lines).toBeGreaterThan(1000) // the examples were found at all
     expect(unread).toEqual([])
+})
+
+test('no framework example writes a form between the tags of a template, where its line breaks are lost', () => {
+    const joined: string[] = []
+    let templates = 0
+    for (const path of [join(repo, 'README.md'), join(repo, 'site', 'content', 'docs')].flatMap(files)) {
+        const text = readFileSync(path, 'utf8')
+        for (const [, language, code] of text.matchAll(/```(jsx|tsx|vue|svelte|typescript|javascript)\r?\n([\s\S]*?)```/g)) {
+            if (!code.includes('<formdown-ui')) continue
+            templates++
+            if (/<formdown-ui[^>]*>\s*@/.test(code)) joined.push(`${path.slice(repo.length + 1)}: ${language}`)
+        }
+    }
+    expect(templates).toBeGreaterThan(5)
+    expect(joined).toEqual([])
 })

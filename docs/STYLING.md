@@ -48,7 +48,7 @@ formdown-ui {
   --formdown-accent-color: #3b82f6;      /* Accent/brand color */
 
   /* Semantic Colors */
-  --formdown-error-color: #ef4444;       /* Error states */
+  --formdown-error-color: #dc2626;       /* Error states — the error text too, so give it 4.5:1 against the background */
   --formdown-success-color: #10b981;     /* Success states */
   --formdown-warning-color: #f59e0b;     /* Warning states */
 }

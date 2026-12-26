@@ -47,7 +47,7 @@ export function applyConditions(
       const enabled = state.enabled && !declared
       if (element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement) {
         element.disabled = !enabled
-        // A radio or checkbox group is required as a whole: the generator marks only its first option.
+        // A radio or checkbox group is required as a whole, which the generator writes: the attribute on one box asks for that box.
         if (!(element instanceof HTMLInputElement && (element.type === 'radio' || element.type === 'checkbox'))) element.required = required
       } else if (isCustomControl(element)) {
         setCustomControlState(element, enabled, required)

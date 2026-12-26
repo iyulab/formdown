@@ -158,7 +158,7 @@ Any dietary restrictions or special requirements?
 
 Thank you for registering! We'll send confirmation details to your email.
 
-@newsletter: [checkbox] Subscribe to our newsletter for updates
+@newsletter(Subscribe to our newsletter for updates): [checkbox]
 @submit: [submit label="Complete Registration"]
 ```
 
@@ -203,7 +203,7 @@ How did you hear about us?
 ## Security
 @password(Password): [password required minlength=8]
 @confirmPassword(Confirm Password): [password required]
-@terms: [checkbox required] I agree to the Terms of Service
+@terms(I agree to the Terms of Service): [checkbox required]
 
 @submit_btn: [submit label="Create Account"]
 ```
@@ -229,7 +229,7 @@ You're registering for the **Advanced Web Development Workshop** on March 15, 20
   - Intermediate  
   - Advanced
 
-@newsletter: [checkbox] Subscribe to our newsletter for future events
+@newsletter(Subscribe to our newsletter for future events): [checkbox]
 
 ## Payment
 @eventFee: [hidden value="$299"]
@@ -255,9 +255,9 @@ You're registering for the **Advanced Web Development Workshop** on March 15, 20
   - Very Dissatisfied
 
 ## Specific Feedback
-@quality(Product Quality): [range required min=1 max=10 value=5] (1-10)
-@support(Customer Support): [range required min=1 max=10 value=5] (1-10)
-@value(Value for Money): [range required min=1 max=10 value=5] (1-10)
+@quality(Product Quality, 1–10): [range required min=1 max=10 value=5]
+@support(Customer Support, 1–10): [range required min=1 max=10 value=5]
+@value(Value for Money, 1–10): [range required min=1 max=10 value=5]
 
 ## Additional Comments
 @improvements(What could we improve?): [textarea rows=4]
@@ -268,7 +268,7 @@ You're registering for the **Advanced Web Development Workshop** on March 15, 20
   - Probably Not
   - Definitely Not
 
-@contact: [checkbox] Contact me about this feedback
+@contact(Contact me about this feedback): [checkbox]
 
 @submit_btn: [submit label="Submit Survey"]
 ```
@@ -303,7 +303,7 @@ You're registering for the **Advanced Web Development Workshop** on March 15, 20
 @expiry(Expiry Date): [text required placeholder="MM/YY"]
 @cvv(CVV): [text required placeholder="123"]
 
-@billing: [checkbox] Billing address same as shipping
+@billing(Billing address same as shipping): [checkbox]
 
 @submit_btn: [submit label="Complete Order"]
 ```
@@ -355,7 +355,7 @@ You're registering for the **Advanced Web Development Workshop** on March 15, 20
 @age(Age): [number required min=18 max=120]
 @website(Website): [url placeholder="https://example.com"]
 @message(Message): [textarea required minlength=10 maxlength=500]
-@subscribe: [checkbox] Subscribe to newsletter
+@subscribe(Subscribe to newsletter): [checkbox]
 </formdown-ui>
 
 <button onclick="validateForm()">Validate Form</button>
@@ -400,7 +400,7 @@ function resetForm() {
 @password(Password): [password required minlength=8]
 @email(Email): [email required]
 @birthdate(Birth Date): [date required max="2006-01-01"]
-@terms: [checkbox required] I accept the terms and conditions
+@terms(I accept the terms and conditions): [checkbox required]
 </formdown-editor>
 
 <button onclick="validateEditor()">Validate Preview</button>

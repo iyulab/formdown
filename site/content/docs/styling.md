@@ -44,7 +44,7 @@ formdown-ui {
   --formdown-accent-color: #3b82f6;
 
   /* Semantic Colors */
-  --formdown-error-color: #ef4444;
+  --formdown-error-color: #dc2626;
   --formdown-success-color: #10b981;
   --formdown-warning-color: #f59e0b;
 }

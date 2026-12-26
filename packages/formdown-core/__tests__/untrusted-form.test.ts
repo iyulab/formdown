@@ -16,6 +16,8 @@ describe('text of a field is text, in any form', () => {
         ['the address of an image', `@[image "a" src='x">${MARKUP}']`],
         ['the value of a range', `@a: [range value='1">${MARKUP}']`],
         ['the id of a form', `@form[id='q">${MARKUP}' action="/x"]\n@a: [text]`],
+        ['the form a radio group names', `@form[id='q">${MARKUP}' action="/x"]\n@a: [radio options="x,y"]`],
+        ['the form a checkbox group names', `@form[id='q">${MARKUP}' action="/x"]\n@a: [checkbox options="x,y"]`],
         ['the id of a datalist', `@datalist[id='q">${MARKUP}' options="a,b"]\n@a: [text]`],
     ])('%s', (_what, form) => {
         expect(draw(form).querySelector('img')).toBeNull()
