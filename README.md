@@ -32,7 +32,7 @@
 
 ### CDN (Fastest)
 ```html
-<script src="https://unpkg.com/@formdown/ui@latest/dist/standalone.js"></script>
+<script type="module" src="https://unpkg.com/@formdown/ui@latest/dist/standalone.js"></script>
 <formdown-ui>
     @name*: []
     @email*: @[]

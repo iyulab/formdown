@@ -58,3 +58,10 @@ test('no framework example writes a form between the tags of a template, where i
     expect(templates).toBeGreaterThan(5)
     expect(joined).toEqual([])
 })
+
+test('the documentation loads the standalone builds as the modules they are', () => {
+    // They end in an `export`, which a classic script refuses whole: the element is never registered.
+    const tags = roots.flatMap(files).flatMap((path) => [...readFileSync(path, 'utf8').matchAll(/<script[^>]*standalone\.js[^>]*>/g)].map((m) => m[0]))
+    expect(tags.length).toBeGreaterThan(0)
+    expect(tags.filter((tag) => !/type=["']module["']/.test(tag))).toEqual([])
+})

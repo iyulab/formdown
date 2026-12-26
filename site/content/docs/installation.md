@@ -8,7 +8,7 @@ Choose your preferred method to get started with Formdown:
 |--------|---------------------|----------|
 | **Core Package (Recommended)** | `npm install @formdown/core` | Framework-agnostic, maximum flexibility |
 | **UI Components** | `npm install @formdown/ui` | Ready-to-use web components |
-| **CDN** | `<script src="https://unpkg.com/@formdown/ui@latest/dist/standalone.js"></script>` | Quick prototyping, static sites |
+| **CDN** | `<script type="module" src="https://unpkg.com/@formdown/ui@latest/dist/standalone.js"></script>` | Quick prototyping, static sites |
 | **Editor Tools** | `npm install @formdown/editor` | Development environment |
 
 ## Installation Methods
@@ -58,7 +58,7 @@ For quick setup and prototyping:
 <html>
 <head>
     <!-- Formdown UI Components -->
-    <script src="https://unpkg.com/@formdown/ui@latest/dist/standalone.js"></script>
+    <script type="module" src="https://unpkg.com/@formdown/ui@latest/dist/standalone.js"></script>
 </head>
 <body>
     <!-- Your Formdown content -->

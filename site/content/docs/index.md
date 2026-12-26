@@ -51,7 +51,7 @@ Delivery date: ___@delivery_date[date required]
 
 ### 1. Add to HTML (CDN)
 ```html
-<script src="https://unpkg.com/@formdown/ui@latest/dist/standalone.js"></script>
+<script type="module" src="https://unpkg.com/@formdown/ui@latest/dist/standalone.js"></script>
 <formdown-ui>
     @name*: []
     @email*: @[]
