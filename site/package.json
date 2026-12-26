@@ -1,6 +1,6 @@
 {
   "name": "site",
-  "version": "0.31.1",
+  "version": "0.31.2",
   "private": true,
   "scripts": {
     "dev": "node scripts/update-version.js && next dev",
