@@ -45,8 +45,10 @@ export class SchemaExtractor {
             schema.placeholder = field.placeholder
         }
 
-        if (field.value !== undefined) {
-            schema.value = field.value
+        // `checked` on a single box is its value; a written `value` says it outright.
+        const value = field.value ?? (field.type === 'checkbox' && !field.options?.length && field.attributes?.checked === true ? true : undefined)
+        if (value !== undefined) {
+            schema.value = value
         }
 
         if (field.options) {
@@ -213,4 +215,13 @@ export class SchemaExtractor {
 export function getSchema(content: string | FormdownContent): FormDownSchema {
     const extractor = new SchemaExtractor()
     return extractor.extractSchema(content)
+}
+
+/**
+ * A field's default as the form's data holds it. A checkbox group's is the list of its choices, where the schema keeps the
+ * `value="a,b"` that was written.
+ */
+export function defaultValue(field: FieldSchema): unknown {
+    const { type, options, value } = field
+    return type === 'checkbox' && options?.length && typeof value === 'string' && value !== '' ? value.split(',').map(v => v.trim()) : value
 }

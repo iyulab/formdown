@@ -13,6 +13,9 @@ export function applyFieldValue(element: HTMLElement, value: unknown, fieldType:
   if (isCustomControl(element)) {
     writeCustomControl(element, value)
   } else if (element instanceof HTMLInputElement) {
+    // Only a person can choose a file, and the data does not say which: the browser throws on a name, and an empty value
+    // would drop the file chosen.
+    if (element.type === 'file') return
     if (fieldType === 'checkbox' || element.type === 'checkbox') {
       // A single checkbox carries value "true"; a group option carries its option text.
       if (Array.isArray(value)) element.checked = value.map(String).includes(element.value)

@@ -1,4 +1,5 @@
 import type { FormDownSchema, FieldError } from './types.js'
+import { defaultValue } from './schema.js'
 import { validateField, validateForm, type ValidateOptions } from './validate.js'
 
 type ChangeListener = (data: Record<string, any>) => void
@@ -51,7 +52,7 @@ export class FormDataBinding {
 
     // Check schema for default value
     if (this.schema && this.schema[field] && this.schema[field].value !== undefined) {
-      return this.schema[field].value
+      return defaultValue(this.schema[field])
     }
 
     return undefined
@@ -209,7 +210,7 @@ export class FormDataBinding {
     const defaults: Record<string, any> = {}
     Object.entries(this.schema).forEach(([fieldName, fieldSchema]) => {
       if (fieldSchema.value !== undefined) {
-        defaults[fieldName] = fieldSchema.value
+        defaults[fieldName] = defaultValue(fieldSchema)
       }
     })
     return defaults
@@ -293,7 +294,7 @@ export class FormDataBinding {
     Object.entries(this.schema).forEach(([fieldName, fieldSchema]) => {
       if (fieldSchema.value !== undefined && !(fieldName in this.data)) {
         // Don't use set() here to avoid events during initialization
-        this.data[fieldName] = fieldSchema.value
+        this.data[fieldName] = defaultValue(fieldSchema)
       }
     })
   }

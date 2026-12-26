@@ -3,6 +3,7 @@ import { customElement, property } from 'lit/decorators.js'
 import {
   FormManager,
   DOMBinder,
+  defaultValue,
   initializeExtensions,
   type BodyHtml,
   validateForm,
@@ -350,6 +351,7 @@ export class FormdownUI extends LitElement {
   reset(): void {
     if (this.formManager && this._schema) {
       this.formManager.reset()
+      this.clearChosenFiles()
       this.data = this.formManager.getData()
     }
   }
@@ -631,7 +633,7 @@ export class FormdownUI extends LitElement {
         }
         return
       }
-      const held = this.data[fieldName]
+      const held = this.shownData()[fieldName]
       this.formManager.handleUIEvent(event, this.domBinder)
       const value = this.getFieldValueFromElement(element)
       // A field that leaves as it was — a blur, or the change event after the input that already
@@ -699,9 +701,16 @@ export class FormdownUI extends LitElement {
     return worked
   }
 
+  /** What the fields show: the host's and the reader's values over the defaults the content writes. */
+  private shownData(): Record<string, any> {
+    const defaults = Object.entries(this._schema ?? {}).filter(([, field]) => field.value !== undefined)
+    return { ...Object.fromEntries(defaults.map(([name, field]) => [name, defaultValue(field)])), ...this.data }
+  }
 
   private syncUIFromData() {
     if (this._isUpdatingUI) return
+
+    const data = this.shownData()
 
     this._isUpdatingUI = true
     try {
@@ -711,15 +720,15 @@ export class FormdownUI extends LitElement {
       // What the host offers, then a choice of its own for a value nobody offers, before values are applied.
       const container = this.shadowRoot?.querySelector('#content-container')
       if (container) {
-        readOthers(container, this.data)
-        for (const input of [...applyChoices(container, this.choices ?? {}), ...addUnlistedChoices(container, this.data)]) {
+        readOthers(container, data)
+        for (const input of [...applyChoices(container, this.choices ?? {}), ...addUnlistedChoices(container, data)]) {
           this.registerField(input.name, input)
           this.setupFieldEventHandlers(input, input.name)
         }
       }
 
       // Get value assignments from DOMBinder and apply them
-      const assignments = this.domBinder.getValueAssignments(this.data)
+      const assignments = this.domBinder.getValueAssignments(data)
       assignments.forEach(({ element, value, fieldType }) => {
         const htmlElement = element as unknown as HTMLElement
 
@@ -734,13 +743,13 @@ export class FormdownUI extends LitElement {
       })
 
       // A value a typed input could not take is shown beside it rather than as an empty field.
-      if (container) markUnreadValues(container, this.data)
+      if (container) markUnreadValues(container, data)
 
       // What the values now show, enable and require.
-      if (container && this._schema) applyConditions(container, this._schema as Record<string, ConditionalField>, this.data)
+      if (container && this._schema) applyConditions(container, this._schema as Record<string, ConditionalField>, data)
 
       // After the values and the conditions: an "other" choice with no text yet, and the text itself.
-      if (container) showOthers(container, this.data)
+      if (container) showOthers(container, data)
 
       // What the chosen value means, named by the field — before the combobox copies the field's description.
       if (container) applyChosenDescriptions(container)
@@ -857,6 +866,11 @@ export class FormdownUI extends LitElement {
 
 
 
+  /** A chosen file is the browser's, not the data's, so a reset clears it here. */
+  private clearChosenFiles() {
+    this.shadowRoot?.querySelectorAll<HTMLInputElement>('input[type=file]').forEach((input) => { input.value = '' })
+  }
+
   private clearValidationStates() {
     const container = this.shadowRoot?.querySelector('#content-container')
     if (!container) return
@@ -870,6 +884,7 @@ export class FormdownUI extends LitElement {
   // Reset form method - delegated to FormManager
   resetForm() {
     this.formManager.reset()
+    this.clearChosenFiles()
     this.data = this.formManager.getData()
     this.clearValidationStates()
   }
