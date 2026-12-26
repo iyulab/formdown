@@ -70,7 +70,7 @@ describe('Hidden Form HTML Generation', () => {
       const result = parser.parseFormdown(content)
       const html = generator.generateHTML(result)
       
-      expect(html).toContain('<form hidden id="formdown-form-default" action="." method="GET"></form>')
+      expect(html).toContain('<form hidden id="formdown-form-default"></form>')
       expect(html).toContain('form="formdown-form-default"')
     })
 

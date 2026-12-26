@@ -223,11 +223,68 @@ export class FormdownUI extends LitElement {
       }))
     })
 
-    this.formManager.on('form-submit', ({ formData }) => {
-      this.dispatchEvent(new CustomEvent('form-submit', {
-        detail: { formData }, bubbles: true
-      }))
-    })
+  }
+
+  /**
+   * A form is submitted (its submit button, Enter in a field, or `requestSubmit()`): it is validated first, and a
+   * failing form is not submitted — its errors are drawn. A passing one fires `form-submit` with the data; the host
+   * cancels it with `preventDefault()` to take the submission itself. The browser submits the form only when the form
+   * declares an `action` and the event is not cancelled — a form without one stays on the page.
+   * Where the content declares several forms, only the submitted form's fields are validated, have their errors
+   * drawn and are in `formData`; another form's fields neither block it nor lose the errors drawn on them.
+   */
+  private onSubmit = (event: SubmitEvent) => {
+    const form = event.target
+    if (!(form instanceof HTMLFormElement)) return
+    const fields = this.fieldsOf(form)
+    if (!this.validateFields(fields).isValid) {
+      event.preventDefault()
+      return
+    }
+    const data = this.formManager.getData()
+    const proceed = this.dispatchEvent(new CustomEvent('form-submit', {
+      detail: { formData: fields ? Object.fromEntries(Object.entries(data).filter(([name]) => fields.has(name))) : data, formId: form.id },
+      bubbles: true, composed: true, cancelable: true,
+    }))
+    if (!proceed || !form.hasAttribute('action')) event.preventDefault()
+  }
+
+  /**
+   * The names of the fields that belong to `form` — its controls, wherever they are drawn, and the inline fields
+   * joined to it. `undefined` when the content has one form: every field is that form's.
+   */
+  private fieldsOf(form: HTMLFormElement): Set<string> | undefined {
+    const root = this.renderRoot
+    if (root.querySelectorAll('form').length <= 1) return undefined
+    const names = new Set<string>()
+    for (const el of Array.from(form.elements)) {
+      const name = el.getAttribute('name')
+      if (name) names.add(name)
+    }
+    for (const el of Array.from(root.querySelectorAll('[name][form]'))) {
+      if (el.getAttribute('form') === form.id) names.add(el.getAttribute('name')!)
+    }
+    for (const el of Array.from(root.querySelectorAll<HTMLElement>('.formdown-inline-field[data-field-name]'))) {
+      if (el.dataset.form === form.id) names.add(el.dataset.fieldName!)
+    }
+    return names
+  }
+
+  /**
+   * An inline field is text in the sentence, not a form control, so the browser does not put it in a submission;
+   * it is added here, under its name, to the form it belongs to — as a control would be. One turned off by a
+   * condition is left out, as a disabled control is.
+   */
+  private onFormData = (event: FormDataEvent) => {
+    const form = event.target
+    if (!(form instanceof HTMLFormElement)) return
+    const data = this.formManager.getData()
+    for (const el of this.renderRoot.querySelectorAll<HTMLElement>('.formdown-inline-field[data-field-name]')) {
+      if (el.dataset.form !== form.id || el.getAttribute('aria-disabled') === 'true') continue
+      const name = el.dataset.fieldName!
+      const value = data[name]
+      event.formData.set(name, value === undefined || value === null ? '' : String(value))
+    }
   }
 
   /**
@@ -238,15 +295,31 @@ export class FormdownUI extends LitElement {
    * Validate the current form data
    */
   validate(): ValidationResult {
+    return this.validateFields()
+  }
+
+  /**
+   * Validates the fields named in `fields`, or every field when it is not given, and draws their errors. A field
+   * outside `fields` keeps the error drawn on it, said again against its value now.
+   */
+  private validateFields(fields?: Set<string>): ValidationResult {
     if (!this.formManager || !this._schema) {
       return { isValid: true, errors: [] }
     }
     const result = this.formManager.validate({ messages: this.messages })
-    const byField = errorsByField(result.errors)
+    if (!fields) {
+      const byField = errorsByField(result.errors)
+      const container = this.shadowRoot?.querySelector('#content-container')
+      if (container) showFieldErrors(container, byField)
+      this.shownErrors = new Set(byField.keys())
+      return result
+    }
+    const errors = result.errors.filter((error) => fields.has(error.field))
+    const byField = errorsByField(result.errors.filter((error) => fields.has(error.field) || this.shownErrors.has(error.field)))
     const container = this.shadowRoot?.querySelector('#content-container')
     if (container) showFieldErrors(container, byField)
     this.shownErrors = new Set(byField.keys())
-    return result
+    return { isValid: errors.length === 0, errors }
   }
 
   /**
@@ -339,6 +412,9 @@ export class FormdownUI extends LitElement {
     }
   }  // Override firstUpdated to set innerHTML after the initial render
   override firstUpdated() {
+    // The forms are drawn inside this element; their submissions are taken here (see onSubmit and onFormData).
+    this.renderRoot.addEventListener('submit', this.onSubmit as EventListener)
+    this.renderRoot.addEventListener('formdata', this.onFormData as EventListener)
     this.updateContent()
     this.drawFieldStates()
     // Always sync UI (includes both existing data and schema defaults)

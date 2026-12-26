@@ -1320,7 +1320,7 @@ export class FormdownParser {
             this.defaultFormCreated = true
             this.formDeclarations.push({
                 id: 'formdown-form-default',
-                attributes: { action: '.', method: 'GET' }
+                attributes: {}
             })
             return 'formdown-form-default'
         }

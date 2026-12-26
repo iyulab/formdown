@@ -984,7 +984,7 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
         }
 
         const attrString = allAttrs.filter(Boolean).join(' ')
-        return `<form hidden id="${escapeHtml(form.id)}" ${attrString}></form>\n`
+        return `<form hidden id="${escapeHtml(form.id)}"${attrString ? ` ${attrString}` : ''}></form>\n`
     }
 
     /**

@@ -2,6 +2,18 @@
 
 All notable changes to the `@formdown/*` packages. The packages share one version.
 
+## Unreleased
+
+### Removed
+
+- `FormManager`'s `form-submit` event, which it declared and never fired — a form manager does not submit. `<formdown-ui>`'s `form-submit` is the submission event.
+
+### Fixed
+
+- `<formdown-ui>` fires `form-submit`, as documented. A form submitted by its submit button, Enter or `requestSubmit()` is validated first: one that fails is not submitted and shows its errors; one that passes fires `form-submit` with `detail.formData` and `detail.formId`, and the event is cancelable. Where the content declares several forms, only the submitted form's fields are validated, show errors and are in `detail.formData` — another form's empty required field does not block it. The browser submits the form only when the form declares an `action` and the event is not cancelled — before, the event never fired and every submission left the page.
+- Inline fields are part of the browser's submission of their form, under their names, as block fields are (one turned off by a condition is left out, as a disabled control is). They were silently missing from it. The syntax guide now says what an inline field is: text one types into, so a typed one (`date`, `number`, …) is checked by `validate()` but offers no picker — write a block field for that.
+- The form made for fields when none is declared no longer carries `action="."` and `method="GET"`, which no one wrote. `generateFormHTML` renders it as `<form hidden id="formdown-form-default"></form>`; on its own, such a form submits to the page itself (the browser's default) instead of the page's folder.
+
 ## 0.31.2
 
 ### Security
