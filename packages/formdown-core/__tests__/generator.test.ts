@@ -1,3 +1,4 @@
+import { generateFormHTML } from '../src/index'
 import { FormdownGenerator } from '../src/generator'
 import { FormdownParser } from '../src/parser'
 import { FormdownContent, Field } from '../src/types'
@@ -499,5 +500,18 @@ Thank you for registering!`
             expect(html).toContain('form="target-form"')
             expect(html).not.toContain('<form ')
         })
+    })
+})
+
+describe('styleAttribute', () => {
+    const source = '@form[id="f" gap="7px"]\n\n@a: [text width=120px style="color: red"]'
+
+    it('names the attribute the author\'s styles are written in', () => {
+        const html = generateFormHTML(source, { styleAttribute: 'data-look' })
+        expect(html).not.toMatch(/\sstyle=/)
+        expect(html).toContain('data-look="--formdown-gap: 7px"')
+        expect(html).toContain('data-look="width: 120px"')
+        expect(html).toContain('data-look="color: red"')
+        expect(generateFormHTML(source)).toBe(html.replaceAll('data-look=', 'style='))
     })
 })

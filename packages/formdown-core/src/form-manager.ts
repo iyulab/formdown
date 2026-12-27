@@ -30,6 +30,8 @@ export interface RenderOptions {
   html?: BodyHtml
   /** The form's own words for this render, over the form manager's; see {@link FormWords}. */
   words?: Partial<FormWords>
+  /** The attribute that carries the author's styles; `style` when left out. */
+  styleAttribute?: string
 }
 
 export interface FormManagerEvents {
@@ -103,7 +105,7 @@ export class FormManager {
       return JSON.stringify(this.parsedContent, null, 2)
     }
 
-    return this.generator.generateHTML(this.parsedContent, { html: options.html, words: options.words })
+    return this.generator.generateHTML(this.parsedContent, { html: options.html, words: options.words, styleAttribute: options.styleAttribute })
   }
 
   /**
@@ -479,7 +481,7 @@ export class FormManager {
   /**
    * Render form to template format (for UI components)
    */
-  renderToTemplate(options: { theme?: any, container?: any, html?: BodyHtml, words?: Partial<FormWords> } = {}): any {
+  renderToTemplate(options: { theme?: any, container?: any, html?: BodyHtml, words?: Partial<FormWords>, styleAttribute?: string } = {}): any {
     if (!this.parsedContent) {
       throw new Error('No content parsed. Call parse() first.')
     }
@@ -491,7 +493,7 @@ export class FormManager {
       formDeclarations: this.getFormDeclarations(),
       schema: this.getSchema(),
       data: this.getData(),
-      html: this.render({ html: options.html, words: options.words }),
+      html: this.render({ html: options.html, words: options.words, styleAttribute: options.styleAttribute }),
       options
     }
   }

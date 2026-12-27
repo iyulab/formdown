@@ -25,6 +25,7 @@ import { applyConditions, type ConditionalField } from './conditions'
 import { applyReadonly } from './readonly'
 import { computedValues } from './computed'
 import { applyFieldStates, focusFieldOf, hostFocused, markHeldSuggestions, selectOnceSettled, type FieldStates } from './field-states'
+import { drawHtml, STYLE_ATTRIBUTE } from './draw-html'
 import { formdownStyles } from './styles'
 import { fieldTypeStyles, ShadowStyleSheet } from './field-type-styles'
 import { clearFieldErrors, errorsByField, showFieldErrors } from './field-errors'
@@ -513,6 +514,7 @@ export class FormdownUI extends LitElement {
         container: this,
         html: this.bodyHtml,
         words: this.words,
+        styleAttribute: STYLE_ATTRIBUTE,
       })
 
       if (!template.html || template.html.trim() === '') {
@@ -520,7 +522,7 @@ export class FormdownUI extends LitElement {
         return
       }
 
-      container.innerHTML = template.html
+      drawHtml(container, template.html)
       this.shownErrors.clear() // drawn with the fields they were on
 
       // Inject extension styles and scripts
@@ -532,7 +534,10 @@ export class FormdownUI extends LitElement {
       const container = this.shadowRoot?.querySelector('#content-container')
       if (container) {
         const errorMessage = error instanceof Error ? error.message : String(error)
-        container.innerHTML = `<div class="error">Error: ${errorMessage}</div>`
+        const message = document.createElement('div')
+        message.className = 'error'
+        message.textContent = `Error: ${errorMessage}`
+        container.replaceChildren(message)
       }
     }
   }

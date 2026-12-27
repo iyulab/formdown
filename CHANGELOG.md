@@ -18,6 +18,8 @@ All notable changes to the `@formdown/*` packages. The packages share one versio
 
 ### Fixed
 
+- **What a form's author writes about looks is kept under a strict content security policy.** A field's `width` and `span`, a form's `gap`, `columns` and `label-width`, `--*` properties and `style` were drawn as `style` attributes, which a page without `'unsafe-inline'` in `style-src` drops. `<formdown-ui>` sets them as properties. HTML made with `generateFormHTML` still carries the attributes; its new option `styleAttribute` names another one for a page like that to set by script. HTML written in the body keeps its own `style`.
+- An error message in `<formdown-ui>` and in the editor's preview is shown as text. It was read as HTML.
 - **`<formdown-ui>` shows and submits the default a field writes.** `value="…"`, and a value from front matter, was drawn and then cleared, so the field stood empty and the browser submitted nothing for it, while `form-submit` and `validate()` still counted it. Data the host sets wins over it, an empty value included.
 - A checkbox group's default (`value="a,b"`) is the list of its choices in the form's data, as a chosen group is; it was the text. `[checkbox checked]` is a turned-on box there.
 - A value for a `file` field, in the content or in `data`, no longer stops `<formdown-ui>` from filling in the fields after it. A page cannot choose a file, and the browser threw.
