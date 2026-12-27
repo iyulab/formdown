@@ -5,7 +5,7 @@
  *   cp <this folder>/* . && node run.mjs
  */
 import { readFileSync } from 'node:fs'
-import { getSchema, validateForm } from '@formdown/core'
+import { computedData, getSchema, validateForm } from '@formdown/core'
 import Ajv from 'ajv'
 import addFormats from 'ajv-formats'
 import { Model } from 'survey-core'
@@ -24,7 +24,10 @@ const jsonSchema = ajv.compile(json('jsonforms.schema.json'))
 const schema = getSchema(text('formdown.fd'))
 
 const tools = {
-    Formdown: (data) => ({ refused: !validateForm(data, schema).isValid, amount: data.amount }),
+    Formdown: (sent) => {
+        const data = computedData(sent, schema)
+        return { refused: !validateForm(data, schema, { offeredOnly: true }).isValid, amount: data.amount }
+    },
     'JSON Forms': (data) => ({ refused: !jsonSchema(data), amount: data.amount }),
     SurveyJS: (data) => {
         const model = new Model(json('surveyjs.json'))

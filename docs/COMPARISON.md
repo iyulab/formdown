@@ -49,16 +49,18 @@ is normally made with a visual form builder rather than by hand. The longer defi
 | Not planned, with a reason | accepts | accepts | accepts | accepts |
 | Quantity 0 | refuses | refuses | refuses | refuses |
 | A date that does not exist (`2026-02-30`) | refuses | refuses | **accepts** | **accepts** |
-| A department that was not offered | **accepts** | refuses | refuses | refuses |
-| An amount that is not quantity × price | **accepts it as sent** | **accepts it as sent** | works it out again | works it out again |
+| A department that was not offered | refuses with `offeredOnly` | refuses | refuses | refuses |
+| An amount that is not quantity × price | works it out again with `computedData` | **accepts it as sent** | works it out again | works it out again |
 
-Three things to know when a server relies on `validateForm`:
+Three things to know when a server relies on Formdown:
 
-- **It does not refuse a choice that was not offered.** A saved value whose option was renamed since stays valid. Compare the
-  value with the field's `options` in the schema where that matters.
-- **It does not work an amount out again.** A page can send any number. Take `compute` from the schema and evaluate it with
-  `parseComputation`, or work the amount out in your own code, before you store it.
+- **`validateForm` alone accepts a choice that was not offered.** A saved value whose option was renamed since stays valid;
+  `{ offeredOnly: true }` refuses it.
+- **`validateForm` alone takes an amount as it was sent.** A page can send any number. `computedData(data, schema)` works the
+  computed fields out again.
 - **It is JavaScript.** A JSON Schema can be checked in most languages.
+
+[SYNTAX.md](SYNTAX.md#validation-system) shows the three lines a server needs.
 
 Form.io refuses an unknown department only with `onlyAvailableItems` on the field, and works the amount out on the server only with
 `calculateServer`; both are set in the definition here.

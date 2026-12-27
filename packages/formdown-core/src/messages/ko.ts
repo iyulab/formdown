@@ -18,6 +18,7 @@ export const messages: ValidationMessages = {
     dateMin: '{min} 이후 날짜여야 합니다',
     dateMax: '{max} 이전 날짜여야 합니다',
     pattern: '형식이 맞지 않습니다',
+    option: '보기 가운데에서 고르세요',
 }
 
 export default messages

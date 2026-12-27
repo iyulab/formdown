@@ -3,6 +3,7 @@ import { customElement, property } from 'lit/decorators.js'
 import {
   FormManager,
   DOMBinder,
+  computations,
   defaultValue,
   initializeExtensions,
   type BodyHtml,
@@ -22,7 +23,7 @@ import { applyChoices, applyChosenDescriptions, type Choices } from './choices'
 import { applySelectFilters } from './select-filter'
 import { applyConditions, type ConditionalField } from './conditions'
 import { applyReadonly } from './readonly'
-import { computations, computedValues } from './computed'
+import { computedValues } from './computed'
 import { applyFieldStates, focusFieldOf, hostFocused, markHeldSuggestions, selectOnceSettled, type FieldStates } from './field-states'
 import { formdownStyles } from './styles'
 import { fieldTypeStyles, ShadowStyleSheet } from './field-type-styles'

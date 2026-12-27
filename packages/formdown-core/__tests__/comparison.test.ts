@@ -1,7 +1,7 @@
-/** Holds the Formdown column of docs/COMPARISON.md to what `validateForm` answers. */
+/** Holds the Formdown column of docs/COMPARISON.md to what a server check answers. */
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import { getSchema, parseFormdown, validateForm } from '../src/index'
+import { computedData, getSchema, parseFormdown, validateForm } from '../src/index'
 
 const docs = join(__dirname, '../../../docs')
 const read = (file: string) => readFileSync(join(docs, file), 'utf8').replace(/\r\n/g, '\n')
@@ -21,7 +21,10 @@ describe('the comparison page', () => {
     })
 
     it.each(submissions)('Formdown on: $name', ({ change, errors }) => {
-        const result = validateForm({ ...complete, ...change }, getSchema(form))
+        const schema = getSchema(form)
+        const data = computedData({ ...complete, ...change }, schema)
+        const result = validateForm(data, schema, { offeredOnly: true })
+        expect(data.amount).toBe(Number(data.quantity) * 1000)
         expect(result.errors.map((error) => error.field)).toEqual(errors)
     })
 
