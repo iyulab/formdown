@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "properties": {
+    "requester": { "type": "string", "minLength": 1 },
+    "department": { "type": "string", "enum": ["Sales", "Production", "Research"] },
+    "item": { "type": "string", "minLength": 1 },
+    "quantity": { "type": "integer", "minimum": 1 },
+    "unit_price": { "type": "integer", "minimum": 0 },
+    "amount": { "type": "number", "readOnly": true },
+    "budget": { "type": "string", "enum": ["Planned", "Not planned"] },
+    "reason": { "type": "string" },
+    "needed_by": { "type": "string", "format": "date" }
+  },
+  "required": ["requester", "department", "item", "quantity", "unit_price", "budget"],
+  "if": { "properties": { "budget": { "const": "Not planned" } }, "required": ["budget"] },
+  "then": { "properties": { "reason": { "minLength": 1 } }, "required": ["reason"] }
+}

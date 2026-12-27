@@ -1,0 +1,23 @@
+{
+  "type": "Group",
+  "label": "Purchase request",
+  "elements": [
+    { "type": "Control", "scope": "#/properties/requester" },
+    { "type": "Control", "scope": "#/properties/department" },
+    { "type": "Control", "scope": "#/properties/item" },
+    { "type": "Control", "scope": "#/properties/quantity" },
+    { "type": "Control", "scope": "#/properties/unit_price" },
+    { "type": "Control", "scope": "#/properties/amount" },
+    { "type": "Control", "scope": "#/properties/budget", "options": { "format": "radio" } },
+    {
+      "type": "Control",
+      "scope": "#/properties/reason",
+      "options": { "multi": true },
+      "rule": {
+        "effect": "SHOW",
+        "condition": { "scope": "#/properties/budget", "schema": { "const": "Not planned" } }
+      }
+    },
+    { "type": "Control", "scope": "#/properties/needed_by" }
+  ]
+}

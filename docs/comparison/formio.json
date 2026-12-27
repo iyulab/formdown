@@ -1,0 +1,34 @@
+{
+  "title": "Purchase request",
+  "display": "form",
+  "components": [
+    { "type": "textfield", "key": "requester", "label": "Requester", "input": true, "validate": { "required": true } },
+    {
+      "type": "select", "key": "department", "label": "Department", "input": true, "validate": { "required": true, "onlyAvailableItems": true },
+      "data": {
+        "values": [
+          { "label": "Sales", "value": "Sales" },
+          { "label": "Production", "value": "Production" },
+          { "label": "Research", "value": "Research" }
+        ]
+      }
+    },
+    { "type": "textfield", "key": "item", "label": "Item", "input": true, "validate": { "required": true } },
+    { "type": "number", "key": "quantity", "label": "Quantity", "input": true, "validate": { "required": true, "min": 1 } },
+    { "type": "number", "key": "unit_price", "label": "Unit price", "input": true, "validate": { "required": true, "min": 0 } },
+    { "type": "number", "key": "amount", "label": "Amount", "input": true, "disabled": true, "calculateValue": "value = data.quantity * data.unit_price", "calculateServer": true },
+    {
+      "type": "radio", "key": "budget", "label": "Budget", "input": true, "validate": { "required": true, "onlyAvailableItems": true },
+      "values": [
+        { "label": "Planned", "value": "Planned" },
+        { "label": "Not planned", "value": "Not planned" }
+      ]
+    },
+    {
+      "type": "textarea", "key": "reason", "label": "Reason", "input": true, "validate": { "required": true },
+      "conditional": { "show": true, "when": "budget", "eq": "Not planned" }
+    },
+    { "type": "datetime", "key": "needed_by", "label": "Needed by", "input": true, "enableTime": false, "format": "yyyy-MM-dd" },
+    { "type": "button", "key": "submit", "label": "Submit", "action": "submit", "input": true }
+  ]
+}
