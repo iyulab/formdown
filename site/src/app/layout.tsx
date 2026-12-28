@@ -93,7 +93,8 @@ export default function RootLayout({
     creator: {
       '@type': 'Organization',
       name: 'iyulab',
-      url: 'https://github.com/iyulab'
+      url: 'https://iyulab.com/',
+      sameAs: ['https://github.com/iyulab']
     },
     url: 'https://formdown.dev',
     downloadUrl: 'https://github.com/iyulab/formdown',

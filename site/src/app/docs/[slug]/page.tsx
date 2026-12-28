@@ -1,5 +1,8 @@
 import { notFound } from 'next/navigation';
-import { getDocBySlug, getDocSlugs } from '@/lib/docs';
+import type { Metadata } from 'next';
+import { getDocBySlug, getDocPages, getDocSlugs } from '@/lib/docs';
+import { docPath } from '@/lib/pages';
+import { pageMetadata } from '@/lib/seo';
 import DocsLayout from '@/components/DocsLayout';
 
 interface Props {
@@ -11,6 +14,12 @@ export async function generateStaticParams() {
     return slugs.map((slug) => ({
         slug,
     }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { slug } = await params;
+    const doc = getDocPages().find(page => page.slug === slug);
+    return doc ? pageMetadata(doc.title, doc.description, docPath(slug)) : {};
 }
 
 export default async function DocPage({ params }: Props) {

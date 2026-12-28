@@ -1,5 +1,13 @@
-import { getDocBySlug } from '@/lib/docs';
+import type { Metadata } from 'next';
+import { getDocBySlug, getDocPages } from '@/lib/docs';
+import { docPath } from '@/lib/pages';
+import { pageMetadata } from '@/lib/seo';
 import DocsLayout from '@/components/DocsLayout';
+
+export function generateMetadata(): Metadata {
+    const index = getDocPages().find(page => page.slug === 'index');
+    return index ? pageMetadata(index.title, index.description, docPath('index')) : {};
+}
 
 export default function DocsPage() {
     // Get the index document content

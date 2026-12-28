@@ -94,3 +94,32 @@ export function getAllDocs(): DocMeta[] {
     const slugs = getDocSlugs();
     return slugs.map(slug => getDocBySlug(slug)).filter(Boolean) as DocMeta[];
 }
+
+/** The order of the guide; a document that is not named here comes after these, by name. */
+const ORDER = ['index', 'installation', 'quick-start', 'overview', 'basics', 'syntax', 'shorthand', 'reference', 'validation', 'styling',
+    'api', 'field-helper', 'extensions', 'extension-examples', 'architecture', 'editor', 'examples'];
+
+/** Each document's title, first paragraph as plain text, and source. */
+export function getDocPages(): { slug: string; title: string; description: string; markdown: string }[] {
+    const place = (slug: string) => (ORDER.includes(slug) ? ORDER.indexOf(slug) : ORDER.length);
+    return getDocSlugs()
+        .sort((a, b) => place(a) - place(b) || a.localeCompare(b))
+        .map(slug => {
+            const markdown = fs.readFileSync(path.join(DOCS_DIR, `${slug}.md`), 'utf8');
+            return { slug, title: markdown.match(/^# (.+)$/m)?.[1] ?? slug, description: summaryOf(markdown), markdown };
+        });
+}
+
+/** The first paragraph that is prose, without its Markdown, cut at a sentence when it is long. */
+export function summaryOf(markdown: string): string {
+    const paragraph = marked.lexer(markdown).find(token => token.type === 'paragraph');
+    const text = (paragraph && 'text' in paragraph ? String(paragraph.text) : '')
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/[*`]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/:$/, '.');
+    if (text.length <= 200) return text;
+    const sentence = text.slice(0, 200).lastIndexOf('. ');
+    return sentence > 40 ? text.slice(0, sentence + 1) : `${text.slice(0, text.lastIndexOf(' ', 197))}...`;
+}

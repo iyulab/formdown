@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from 'react';
 import { FORMDOWN_INFO } from '@/lib/version';
-import Head from 'next/head';
 import ThemeToggle from '@/components/ThemeToggle';
 
 interface CustomElement extends HTMLElement {
@@ -82,10 +81,6 @@ Thank you for reaching out to us!
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-blue-900">
-            <Head>
-                <link rel="canonical" href="https://formdown.dev" />
-            </Head>
-
             {/* Header */}
             <header className="bg-white dark:bg-gray-900 shadow-sm" role="banner">
                 <div className="max-w-6xl mx-auto px-4 py-6">
@@ -309,7 +304,7 @@ Thank you for reaching out to us!
                         </nav>
                     </div>
                     <div className="border-t border-gray-800 dark:border-gray-700 mt-8 pt-8 text-center text-sm">
-                        <p>&copy; 2025 iyulab. All rights reserved.</p>
+                        <p>&copy; <a href="https://iyulab.com/en/" className="hover:text-white dark:hover:text-gray-200">iyulab</a>. All rights reserved.</p>
                     </div>
                 </div>
             </footer>
