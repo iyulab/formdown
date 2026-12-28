@@ -2,6 +2,8 @@
 
 **Formdown** transforms markdown-like syntax into interactive HTML forms with **Core-First Architecture**. Write forms as naturally as writing text, powered by advanced Core modules.
 
+Background article: [An input form defined in text](https://research.iyulab.com/en/technology/formdown/) ([한국어](https://research.iyulab.com/technology/formdown/))
+
 **Phase 2 Complete**: Revolutionary FormManager + 4 Core modules architecture with 100% UI/Editor integration.
 
 ```formdown

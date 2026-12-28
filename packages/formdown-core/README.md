@@ -2,6 +2,8 @@
 
 The Formdown parser, generator and tools: read Formdown — Markdown with form fields — into fields and a schema, render it as HTML, edit its source without losing anything, and write fields held as data back as Formdown.
 
+Background article: [An input form defined in text](https://research.iyulab.com/en/technology/formdown/) ([한국어](https://research.iyulab.com/technology/formdown/))
+
 ```bash
 npm install @formdown/core
 ```

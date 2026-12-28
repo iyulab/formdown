@@ -2,6 +2,8 @@
 
 Web component viewer for rendering Formdown forms.
 
+Background article: [An input form defined in text](https://research.iyulab.com/en/technology/formdown/) ([한국어](https://research.iyulab.com/technology/formdown/))
+
 ## Installation
 
 ```bash

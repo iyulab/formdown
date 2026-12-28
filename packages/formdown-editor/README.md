@@ -2,6 +2,8 @@
 
 Web component editor for Formdown: the source in a text area, the form it makes beside it.
 
+Background article: [An input form defined in text](https://research.iyulab.com/en/technology/formdown/) ([한국어](https://research.iyulab.com/technology/formdown/))
+
 ## Installation
 
 ```bash
