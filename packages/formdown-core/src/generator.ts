@@ -5,7 +5,7 @@ import { optionLabel } from './options.js'
 import { getDefaultExtensionManager } from './extensions/extension-manager.js'
 import type { HookContext } from './extensions/types.js'
 import { escapeHtml } from './escape.js'
-import { bodyHtml, type BodyHtml } from './body-html.js'
+import { PLACEHOLDER, bodyHtml, type BodyHtml } from './body-html.js'
 import { inertField, inertForm } from './untrusted.js'
 import { defaultWords, type FormWords } from './words.js'
 
@@ -257,10 +257,6 @@ export class FormdownGenerator {
         // Create form context mapping for field-to-form association
         const formContext = this.createFormContext(fields, effectiveFormDeclarations)
 
-        // Create group declarations map for quick lookup
-        const groupMap = new Map<string, GroupDeclaration>()
-        groupDeclarations.forEach(group => groupMap.set(group.id, group))
-
         // Separate inline and block fields
         const inlineFields: Field[] = []
         const blockFields: Field[] = []
@@ -273,38 +269,26 @@ export class FormdownGenerator {
             }
         })
 
-        let result = html
-
-        // Process group start placeholders
+        // What stands in for each placeholder. They are put in with one pass over the document: a pass for each would
+        // read it as many times as it has fields. Groups with the same label share an id, and the first one is shown.
+        const rendered = new Map<string, string>()
         groupDeclarations.forEach(group => {
-            const placeholder = `<!--FORMDOWN_GROUP_START_${group.id}-->`
-            const groupStartHTML = this.generateGroupStartHTML(group)
-            result = result.replace(new RegExp(this.escapeRegex(placeholder), 'g'), () => groupStartHTML)
+            if (rendered.has(`GROUP_START_${group.id}`)) return
+            rendered.set(`GROUP_START_${group.id}`, this.generateGroupStartHTML(group))
+            rendered.set(`GROUP_END_${group.id}`, '</fieldset>')
         })
 
-        // Process group end placeholders
-        groupDeclarations.forEach(group => {
-            const placeholder = `<!--FORMDOWN_GROUP_END_${group.id}-->`
-            const groupEndHTML = '</fieldset>'
-            result = result.replace(new RegExp(this.escapeRegex(placeholder), 'g'), () => groupEndHTML)
+        // Inline fields are rendered before block fields: the order the render hooks see
+        const indexes = new Map(fields.map((field, index) => [field, index]))
+        inlineFields.forEach(field => {
+            const fieldHTML = this.renderField(field, this.generateInlineFieldHTML(field, formContext.get(field)))
+            rendered.set(`FIELD_${indexes.get(field)}`, fieldHTML)
         })
-
-        // Process inline fields first with form context
-        inlineFields.forEach((field, index) => {
-            const placeholder = `<!--FORMDOWN_FIELD_${fields.indexOf(field)}-->`
-            const defaultFormId = formContext.get(field)
-            const fieldHTML = this.renderField(field, this.generateInlineFieldHTML(field, defaultFormId))
-            result = result.replace(new RegExp(this.escapeRegex(placeholder), 'g'), () => fieldHTML)
-        })
-
-        // Process block fields with form context
         blockFields.forEach(field => {
-            const fieldIndex = fields.indexOf(field)
-            const placeholder = `<!--FORMDOWN_FIELD_${fieldIndex}-->`
-            const defaultFormId = formContext.get(field)
-            const fieldHTML = this.renderField(field, this.generateStandaloneFieldHTML(field, defaultFormId))
-            result = result.replace(new RegExp(this.escapeRegex(placeholder), 'g'), () => fieldHTML)
+            const fieldHTML = this.renderField(field, this.generateStandaloneFieldHTML(field, formContext.get(field)))
+            rendered.set(`FIELD_${indexes.get(field)}`, fieldHTML)
         })
+        const result = html.replace(PLACEHOLDER, (placeholder, key: string) => rendered.get(key) ?? placeholder)
 
         // Prepend hidden forms and datalist elements to the beginning of the HTML
         return hiddenFormsHTML + datalistHTML + result
@@ -329,66 +313,6 @@ export class FormdownGenerator {
         }
 
         return `<fieldset ${attrs.join(' ')}>\n<legend>${escapedLabel}</legend>`
-    }
-
-    /**
-     * Escape special regex characters in a string
-     */
-    private escapeRegex(str: string): string {
-        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    }
-
-    private processContent(html: string, fields: Field[]): string {
-        if (fields.length === 0) {
-            return html
-        }
-
-        // Separate inline and block fields
-        const inlineFields: Field[] = []
-        const blockFields: Field[] = []
-
-        fields.forEach(field => {
-            if (field.inline) {
-                inlineFields.push(field)
-            } else {
-                blockFields.push(field)
-            }
-        })
-
-        let result = html
-
-        // Process inline fields first
-        inlineFields.forEach((field, index) => {
-            const placeholder = `<!--FORMDOWN_FIELD_${fields.indexOf(field)}-->`
-            const fieldHTML = this.renderField(field, this.generateInlineFieldHTML(field))
-            result = result.replace(new RegExp(placeholder, 'g'), () => fieldHTML)
-        })
-
-        // Process block fields - replace each field at its original position
-        blockFields.forEach(field => {
-            const fieldIndex = fields.indexOf(field)
-            const placeholder = `<!--FORMDOWN_FIELD_${fieldIndex}-->`
-            const fieldHTML = this.renderField(field, this.generateStandaloneFieldHTML(field))
-            result = result.replace(new RegExp(placeholder, 'g'), () => fieldHTML)
-        })
-
-        return result
-    }
-
-    private processFieldPlaceholders(html: string, fields: Field[]): string {
-        let result = html
-
-        // Replace field placeholders with actual form fields
-        fields.forEach((field, index) => {
-            const placeholder = `<!--FORMDOWN_FIELD_${index}-->`
-            const fieldHTML = this.renderField(field, this.generateStandaloneFieldHTML(field))
-            result = result.replace(
-                new RegExp(placeholder, 'g'),
-                () => fieldHTML
-            )
-        })
-
-        return result
     }
 
     generateStandaloneFieldHTML(field: Field, defaultFormId?: string): string {
