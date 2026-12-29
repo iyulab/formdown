@@ -11,8 +11,11 @@ import { isScriptable } from './untrusted.js'
  */
 export type BodyHtml = 'trust' | 'escape'
 
-/** Where the parser left a field or a group in the Markdown, as a comment the generator replaces. */
-const PLACEHOLDER = /<!--FORMDOWN_(?:FIELD|GROUP_START|GROUP_END)_[^>]*?-->/g
+/**
+ * Where the parser left a field or a group in the Markdown, as a comment the generator replaces. The capture group
+ * names which: `FIELD_0`, `GROUP_START_<id>`, `GROUP_END_<id>`.
+ */
+export const PLACEHOLDER = /<!--FORMDOWN_((?:FIELD|GROUP_START|GROUP_END)_[^>]*?)-->/g
 
 /**
  * HTML written in the body, as text: what the parser put there for the fields is kept, so the fields are still

@@ -301,7 +301,8 @@ export class FormdownParser {
     private placeInlineFields(markdown: string, fields: Field[]): string {
         const marked = this.markedInlineFields
         this.markedInlineFields = []
-        return markdown.replace(INLINE_MARKER, (_, k: string) => `<!--FORMDOWN_FIELD_${fields.indexOf(marked[Number(k)])}-->`)
+        const indexes = new Map(fields.map((field, index) => [field, index]))
+        return markdown.replace(INLINE_MARKER, (_, k: string) => `<!--FORMDOWN_FIELD_${indexes.get(marked[Number(k)]) ?? -1}-->`)
     }
 
     private parseBlockField(line: string): Field | null {
@@ -1398,6 +1399,12 @@ export class FormdownParser {
     }
 
     private parseTableBlock(lines: string[], startIndex: number): { fields: Field[], tableHtml: string, endIndex: number } | null {
+        // The second line of a table is its separator (only |, -, : and spaces). Looked at first: collecting the lines
+        // before it would read the rest of a run of `|` lines that is no table again from each of them.
+        if (!/^\|[\s\-|:]+\|$/.test(lines[startIndex + 1]?.trim() ?? '')) {
+            return null
+        }
+
         const tableLines: string[] = []
         let currentIndex = startIndex
 
@@ -1412,18 +1419,9 @@ export class FormdownParser {
             return null
         }
 
-        // Validate table structure
-        const headerLine = tableLines[0]
-        const separatorLine = tableLines[1]
-
-        // Check if second line is separator (contains only |, -, and spaces)
-        if (!/^\|[\s\-|:]+\|$/.test(separatorLine.trim())) {
-            return null
-        }
-
         // Parse table structure
         const fields: Field[] = []
-        const headers = this.parseTableRow(headerLine)
+        const headers = this.parseTableRow(tableLines[0])
         const dataRows: string[][] = []
 
         // Parse data rows and extract inline fields

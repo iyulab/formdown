@@ -2,6 +2,11 @@
 
 All notable changes to the `@formdown/*` packages. The packages share one version.
 
+## Unreleased
+
+### Fixed
+
+- A form with very many fields took time that grew with the square of their number, so a short text of `___@` repeated kept a page or a server busy for seconds (32,000 characters: 6 s). It now grows with the length of the text (0.3 s). The same for many lines that start with `|` and are no table.
 ## 0.32.2
 
 ### Fixed
