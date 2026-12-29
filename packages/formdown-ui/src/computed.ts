@@ -1,15 +1,4 @@
-import { parseComputation, type Computation } from '@formdown/core'
-
-/** The fields a schema works out from others (`compute="…"`), each with how; one that cannot be read is left out. */
-export function computations(schema: Record<string, { compute?: string }> | null): Map<string, Computation> {
-  const found = new Map<string, Computation>()
-  for (const [name, field] of Object.entries(schema ?? {})) {
-    if (!field.compute) continue
-    const read = parseComputation(field.compute)
-    if (!('error' in read) && !read.fields.includes(name)) found.set(name, read)
-  }
-  return found
-}
+import type { Computation } from '@formdown/core'
 
 /**
  * What the computed fields hold for `data`, where it differs from what `data` holds: a number as text, or empty while

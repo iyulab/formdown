@@ -298,7 +298,10 @@ export class FormdownEditor extends LitElement {
                 formdownUI.data = this._data
             }
         } catch (error) {
-            container.innerHTML = `<div style="padding: 1rem; color: #dc2626;">Preview Error: ${error instanceof Error ? error.message : 'Unknown error'}</div>`
+            const message = document.createElement('div')
+            message.style.cssText = 'padding: 1rem; color: #dc2626'
+            message.textContent = `Preview Error: ${error instanceof Error ? error.message : 'Unknown error'}`
+            container.replaceChildren(message)
         }
     }
 

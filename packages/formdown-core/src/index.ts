@@ -6,7 +6,7 @@ export type { BodyHtml } from './body-html.js'
 export { defaultWords, type FormWords } from './words.js'
 export * from './schema.js'
 export { conditionHolds, conditionState, conditionStates, type ConditionState } from './conditions.js'
-export { parseComputation, type Computation } from './compute.js'
+export { parseComputation, computations, computedData, type Computation } from './compute.js'
 export { applyEdits, updateFrontMatter, setFieldAttribute, authoringCompletion, type TextEdit, type Completion } from './edit.js'
 export { formatField, formatFormdown, formatCondition, type FieldInput } from './format.js'
 export { findFrontMatter, type FrontMatterBlock } from './source.js'
@@ -78,5 +78,5 @@ export function getSchema(content: string | import('./types.js').FormdownContent
 }
 
 export { validateField, validateForm, type BasicFieldSchema, type ValidateOptions } from './validate.js'
-export { constraintErrors, defaultValidationMessages, isEmptyValue, type ValidationRule as ConstraintRule, type ValidationMessages, type ConstraintField, type ConstraintError } from './constraints.js'
+export { constraintErrors, defaultValidationMessages, isEmptyValue, unofferedValues, type ValidationRule as ConstraintRule, type ValidationMessages, type ConstraintField, type ConstraintError } from './constraints.js'
 export { typedData } from './typed-data.js'

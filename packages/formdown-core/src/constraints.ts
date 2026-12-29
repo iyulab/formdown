@@ -5,7 +5,7 @@
  * in the same words.
  */
 
-import type { ValidationRules } from './types.js'
+import type { FieldOption, ValidationRules } from './types.js'
 
 /** The rules a field can break; each names a sentence in {@link ValidationMessages}. */
 export type ValidationRule =
@@ -22,6 +22,7 @@ export type ValidationRule =
     | 'dateMin'
     | 'dateMax'
     | 'pattern'
+    | 'option'
 
 /**
  * The sentence for each rule. `{label}` is the field's label (its name when it has none), `{min}` and
@@ -44,6 +45,7 @@ export const defaultValidationMessages: Readonly<ValidationMessages> = Object.fr
     dateMin: 'Date must be on or after {min}',
     dateMax: 'Date must be on or before {max}',
     pattern: 'Value does not match required format',
+    option: 'Please choose one of the offered options',
 })
 
 /** What a field declares about the values it takes — the shape `getSchema()` gives each field. */
@@ -60,6 +62,9 @@ export interface ConstraintField {
     /** Said instead of the pattern sentence — and of `errorMessage` when the pattern is what the value breaks. */
     patternMessage?: string
     validation?: ValidationRules
+    /** The choices it offers, and whether it takes another value besides; see {@link unofferedValues}. */
+    options?: FieldOption[]
+    allowOther?: boolean
 }
 
 /** A broken rule: which one, and the sentence that says so. */
@@ -77,6 +82,16 @@ export function isEmptyValue(value: unknown): boolean {
     if (value === null || value === undefined || value === false) return true
     if (Array.isArray(value)) return value.length === 0
     return String(value).trim() === ''
+}
+
+/**
+ * The values given to a choice field that it does not offer — none when it offers no choices, or takes others. A form
+ * shows such a value as it is, since an option may have been renamed after it was saved.
+ */
+export function unofferedValues(value: unknown, field: ConstraintField): string[] {
+    if (!field.options?.length || field.allowOther || isEmptyValue(value)) return []
+    const offered = new Set(field.options.map((option) => option.value))
+    return (Array.isArray(value) ? value : [value]).map(String).filter((each) => !offered.has(each))
 }
 
 function say(template: string, field: ConstraintField, bounds: { min?: unknown; max?: unknown } = {}): string {
@@ -97,21 +112,23 @@ function bound(value: number | string | undefined): number | undefined {
  * The rules `value` breaks, in the order a person would fix them: a missing value says only that; a
  * value of the wrong form says that before any bound. `messages` replaces some or all of the default
  * sentences. A field with a sentence of its own (`errorMessage`) says only that one, for the first rule
- * its value breaks — `requiredMessage` and `patternMessage` still win for their rule.
+ * its value breaks — `requiredMessage` and `patternMessage` still win for their rule. With `offeredOnly`, a value
+ * the field does not offer breaks a rule too.
  */
 export function constraintErrors(
     value: unknown,
     field: ConstraintField,
     messages: Partial<ValidationMessages> = {},
+    offeredOnly = false,
 ): ConstraintError[] {
-    const errors = brokenRules(value, field, messages)
+    const errors = brokenRules(value, field, messages, offeredOnly)
     if (errors.length === 0 || !field.errorMessage) return errors
     const [first] = errors
     const ownForRule = first.rule === 'required' ? field.requiredMessage : first.rule === 'pattern' ? field.patternMessage : undefined
     return [{ rule: first.rule, message: ownForRule || field.errorMessage }]
 }
 
-function brokenRules(value: unknown, field: ConstraintField, messages: Partial<ValidationMessages>): ConstraintError[] {
+function brokenRules(value: unknown, field: ConstraintField, messages: Partial<ValidationMessages>, offeredOnly: boolean): ConstraintError[] {
     const table = { ...defaultValidationMessages, ...messages }
     const broke = (rule: ValidationRule, bounds?: { min?: unknown; max?: unknown }): ConstraintError => ({
         rule,
@@ -121,6 +138,8 @@ function brokenRules(value: unknown, field: ConstraintField, messages: Partial<V
     if (isEmptyValue(value)) {
         return field.required ? [{ rule: 'required', message: field.requiredMessage || say(table.required, field) }] : []
     }
+
+    if (offeredOnly && unofferedValues(value, field).length > 0) return [broke('option')]
 
     const rules = field.validation ?? {}
     const errors: ConstraintError[] = []

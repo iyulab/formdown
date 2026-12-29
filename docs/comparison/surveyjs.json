@@ -1,0 +1,14 @@
+{
+  "title": "Purchase request",
+  "elements": [
+    { "type": "text", "name": "requester", "title": "Requester", "isRequired": true },
+    { "type": "dropdown", "name": "department", "title": "Department", "isRequired": true, "choices": ["Sales", "Production", "Research"] },
+    { "type": "text", "name": "item", "title": "Item", "isRequired": true },
+    { "type": "text", "name": "quantity", "title": "Quantity", "inputType": "number", "isRequired": true, "min": 1 },
+    { "type": "text", "name": "unit_price", "title": "Unit price", "inputType": "number", "isRequired": true, "min": 0 },
+    { "type": "expression", "name": "amount", "title": "Amount", "expression": "{quantity} * {unit_price}" },
+    { "type": "radiogroup", "name": "budget", "title": "Budget", "isRequired": true, "choices": ["Planned", "Not planned"] },
+    { "type": "comment", "name": "reason", "title": "Reason", "visibleIf": "{budget} = 'Not planned'", "isRequired": true },
+    { "type": "text", "name": "needed_by", "title": "Needed by", "inputType": "date" }
+  ]
+}

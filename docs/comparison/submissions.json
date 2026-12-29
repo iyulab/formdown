@@ -1,0 +1,9 @@
+[
+  { "name": "complete", "change": {}, "errors": [] },
+  { "name": "not planned, no reason", "change": { "budget": "Not planned" }, "errors": ["reason"] },
+  { "name": "not planned, with a reason", "change": { "budget": "Not planned", "reason": "The old one broke" }, "errors": [] },
+  { "name": "quantity 0", "change": { "quantity": 0, "amount": 0 }, "errors": ["quantity"] },
+  { "name": "a date that does not exist", "change": { "needed_by": "2026-02-30" }, "errors": ["needed_by"] },
+  { "name": "a department not offered", "change": { "department": "Kitchen" }, "errors": ["department"] },
+  { "name": "an amount that is not quantity × price", "change": { "amount": 1 }, "errors": [] }
+]

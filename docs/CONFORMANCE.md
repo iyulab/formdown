@@ -49,7 +49,7 @@ Two places judge a value. The browser judges what a person enters, while the for
 | `[month min="2026-03"]` | `2026-02` | refuses | accepts | Not checked by `validateForm` |
 | `[week min="2026-W10"]` | `2026-W09` | refuses | accepts | Not checked by `validateForm` |
 | `[select required options="A,B"]` | *(empty)* | refuses | refuses | |
-| `[select options="A,B"]` | `C` | cannot hold | accepts | Not checked by `validateForm` |
+| `[select options="A,B"]` | `C` | cannot hold | accepts | `validateForm` refuses it with `offeredOnly` |
 | `[radio required options="A,B"]` | *(empty)* | refuses | refuses | |
 | `[checkbox required]` | *(empty)* | refuses | refuses | |
 | `[checkbox required options="A,B"]` | *(empty)* | accepts | refuses | HTML has no «at least one» for a group of checkboxes |

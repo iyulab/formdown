@@ -1,0 +1,11 @@
+# Purchase request
+
+@requester: [text required]
+@department: [select required options="Sales,Production,Research"]
+@item: [text required]
+@quantity: [number required min=1]
+@unit_price: [number required min=0]
+@amount: [number compute="quantity * unit_price"]
+@budget: [radio required options="Planned,Not planned"]
+@reason: [textarea visible-if="budget=Not planned" required-if="budget=Not planned"]
+@needed_by: [date]

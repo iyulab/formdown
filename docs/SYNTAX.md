@@ -1158,12 +1158,25 @@ const result = validateForm(formData, schema)
 
 `validateForm` checks `required`, the format of `number`, `range`, `email`, `url`, `tel` and `date`, `min`/`max` of numbers and dates, `minlength`/`maxlength`, `pattern`, and the validator of a registered field type. It does not check these — a browser does while the form is filled in, but a server that receives the data has to check them itself:
 
-- a value that is not one of the options of a `select`, `radio` or `checkbox` field
+- a value that is not one of the options of a `select`, `radio` or `checkbox` field, unless asked to (`offeredOnly`, below)
 - `step`
 - `accept` and the size of a `file`
 - the format and `min`/`max` of `time`, `datetime-local`, `month` and `week`
 
 [CONFORMANCE.md](CONFORMANCE.md) sets the two side by side, field type by field type.
+
+A server that receives a form checks it as data someone else wrote:
+
+```typescript
+import { computedData, getSchema, typedData, validateForm } from '@formdown/core'
+
+const schema = getSchema(formdownContent)
+const data = computedData(typedData(received, schema), schema)     // each `compute` field worked out here, not taken as sent
+const result = validateForm(data, schema, { offeredOnly: true })   // a choice the form does not offer is refused
+```
+
+`offeredOnly` is off by default because a value saved before its option was renamed stays valid. A field with an "other"
+choice takes any value either way. `computedData` leaves out a computed field that has no value — one it reads holds no number.
 
 ### FormdownUI Component Integration
 

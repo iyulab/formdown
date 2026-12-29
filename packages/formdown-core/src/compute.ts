@@ -139,3 +139,29 @@ function numberOf(value: unknown): number | undefined {
 function round(value: number | undefined): number | undefined {
     return value === undefined || !Number.isFinite(value) ? undefined : Number(value.toPrecision(12))
 }
+
+/** The fields a schema works out from others (`compute="…"`), each with how; one that cannot be read is left out. */
+export function computations(schema: Record<string, { compute?: string }> | null): Map<string, Computation> {
+    const found = new Map<string, Computation>()
+    for (const [name, field] of Object.entries(schema ?? {})) {
+        if (!field.compute) continue
+        const read = parseComputation(field.compute)
+        if (!('error' in read) && !read.fields.includes(name)) found.set(name, read)
+    }
+    return found
+}
+
+/**
+ * The form's values with every computed field worked out here, whatever was sent for it — a page can send any number.
+ * A field that has no value, because one it reads holds no number, is left out. Fields are worked out in order, so one
+ * may read another worked out before it.
+ */
+export function computedData(data: Record<string, unknown>, schema: Record<string, { compute?: string }>): Record<string, unknown> {
+    const worked: Record<string, unknown> = { ...data }
+    for (const [name, computation] of computations(schema)) {
+        const value = computation.evaluate(worked)
+        if (value === undefined) delete worked[name]
+        else worked[name] = value
+    }
+    return worked
+}

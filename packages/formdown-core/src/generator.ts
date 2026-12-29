@@ -17,6 +17,12 @@ export interface GeneratorOptions {
     html?: BodyHtml
     /** The words the form shows of its own, in place of the English ones; see {@link FormWords}. */
     words?: Partial<FormWords>
+    /**
+     * The attribute that carries what the author wrote about a field's or a form's looks; `style` when left out. A page
+     * whose content security policy allows no inline styles drops `style` attributes: name another one and set its text
+     * as `element.style.cssText` after inserting the HTML, which such a policy allows.
+     */
+    styleAttribute?: string
 }
 
 export class FormdownGenerator {
@@ -25,6 +31,9 @@ export class FormdownGenerator {
     private usedIds = new Set<string>()
     /** The words of the generation under way. */
     private words: FormWords
+
+    /** Where the generation under way writes the author's styles. */
+    private styleAttribute = 'style'
 
     constructor(private readonly options: GeneratorOptions = {}) {
         this.words = { ...defaultWords, ...options.words }
@@ -50,7 +59,7 @@ export class FormdownGenerator {
      */
     private renderAttribute(key: string, value: unknown): string {
         if (!/^[^\s"'>/=\u0000-\u001F]+$/.test(key)) return ''
-        return `${key}="${escapeHtml(String(value))}"`
+        return `${key.toLowerCase() === 'style' ? this.styleAttribute : key}="${escapeHtml(String(value))}"`
     }
 
     /**
@@ -196,6 +205,7 @@ export class FormdownGenerator {
         // Extension hooks wrap generation; a failing hook is reported and skipped
         const prepared = getDefaultExtensionManager().transformSync('pre-generate', {}, content, warnHookError)
         this.words = { ...defaultWords, ...this.options.words, ...options.words }
+        this.styleAttribute = options.styleAttribute ?? this.options.styleAttribute ?? 'style'
         const html = this.renderHTML(prepared, options.html ?? this.options.html)
         return getDefaultExtensionManager().transformSync('post-generate', {}, html, warnHookError)
     }
@@ -640,7 +650,7 @@ ${fieldHTML}
             }
 
             const classAttr = `class="${classes.join(' ')}"`
-            const styleAttr = styleProps.length > 0 ? ` style="${styleProps.join('; ')}"` : ''
+            const styleAttr = styleProps.length > 0 ? ` ${this.styleAttribute}="${styleProps.join('; ')}"` : ''
             const dataAttrStr = dataAttrs.length > 0 ? ` ${dataAttrs.join(' ')}` : ''
             return `${classAttr}${styleAttr}${dataAttrStr}`
         }
@@ -975,14 +985,14 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
                 // Allow custom CSS properties
                 styleProps.push(`${key}: ${escapeHtml(String(value))}`)
             } else {
-                otherAttrs.push(`${key}="${escapeHtml(String(value))}"`)
+                otherAttrs.push(this.renderAttribute(key, value))
             }
         })
 
         // Build attribute string
         const allAttrs = [...layoutAttrs, ...otherAttrs]
         if (styleProps.length > 0) {
-            allAttrs.push(`style="${styleProps.join('; ')}"`)
+            allAttrs.push(`${this.styleAttribute}="${styleProps.join('; ')}"`)
         }
 
         const attrString = allAttrs.filter(Boolean).join(' ')

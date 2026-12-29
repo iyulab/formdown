@@ -7,6 +7,9 @@ All notable changes to the `@formdown/*` packages. The packages share one versio
 ### Added
 
 - `docs/CONFORMANCE.md` — each field type held against HTML's constraint validation, value by value, and what an automatic accessibility check finds in a form with every type. The page is its own test.
+- `docs/COMPARISON.md` — one business form written in Formdown, JSON Forms, SurveyJS and Form.io, and the same submissions checked by each.
+- `validateForm(data, schema, { offeredOnly: true })` refuses a value a `select`, `radio` or `checkbox` field does not offer, for data that comes from outside the form; its sentence is the new `option` in `messages`. Off by default — a value saved before its option was renamed stays valid.
+- `computedData(data, schema)` works every `compute` field out again, whatever was sent for it, so a server does not have to trust the page's number. `computations(schema)` and `unofferedValues(value, field)` are exported beside it.
 - The diagnostic `text-after-field`: text after the closing bracket of a block field, which belongs to no field and is not shown, is reported instead of being dropped without a word. When it is another field — a framework joined the lines of a form into one, and only the first field was left — `fix` puts it on its own line. A note that starts with `//` or `#` is not reported.
 
 ### Removed
@@ -15,6 +18,8 @@ All notable changes to the `@formdown/*` packages. The packages share one versio
 
 ### Fixed
 
+- **What a form's author writes about looks is kept under a strict content security policy.** A field's `width` and `span`, a form's `gap`, `columns` and `label-width`, `--*` properties and `style` were drawn as `style` attributes, which a page without `'unsafe-inline'` in `style-src` drops. `<formdown-ui>` sets them as properties. HTML made with `generateFormHTML` still carries the attributes; its new option `styleAttribute` names another one for a page like that to set by script. HTML written in the body keeps its own `style`.
+- An error message in `<formdown-ui>` and in the editor's preview is shown as text. It was read as HTML.
 - **`<formdown-ui>` shows and submits the default a field writes.** `value="…"`, and a value from front matter, was drawn and then cleared, so the field stood empty and the browser submitted nothing for it, while `form-submit` and `validate()` still counted it. Data the host sets wins over it, an empty value included.
 - A checkbox group's default (`value="a,b"`) is the list of its choices in the form's data, as a chosen group is; it was the text. `[checkbox checked]` is a turned-on box there.
 - A value for a `file` field, in the content or in `data`, no longer stops `<formdown-ui>` from filling in the fields after it. A page cannot choose a file, and the browser threw.

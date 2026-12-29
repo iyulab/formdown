@@ -19,12 +19,17 @@ export interface BasicFieldSchema extends ConstraintField {
 export interface ValidateOptions {
     /** Sentences to say instead of the default ones, by rule (`{label}`, `{min}`, `{max}` filled in). */
     messages?: Partial<ValidationMessages>
+    /**
+     * Refuse a value a choice field does not offer, for data that comes from outside the form. Off by default: a value
+     * saved before its option was renamed stays valid. A field with an "other" choice takes any value either way.
+     */
+    offeredOnly?: boolean
 }
 
 /** The rules one field's value breaks, as errors on that field. */
 export function validateField(value: unknown, schema: BasicFieldSchema, options: ValidateOptions = {}): FieldError[] {
     const field = schema.name || 'field'
-    return constraintErrors(value, schema, options.messages).map(({ message }) => ({ field, message }))
+    return constraintErrors(value, schema, options.messages, options.offeredOnly).map(({ message }) => ({ field, message }))
 }
 
 /**
