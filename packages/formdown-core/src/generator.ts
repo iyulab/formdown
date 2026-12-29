@@ -1,6 +1,6 @@
 import { Field, FieldOption, FormdownContent, FormDeclaration, DatalistDeclaration, GroupDeclaration } from './types'
 import { isSwitch } from './switch.js'
-import { defaultLabel } from './grammar.js'
+import { defaultLabel, isAttributeName } from './grammar.js'
 import { optionLabel } from './options.js'
 import { getDefaultExtensionManager } from './extensions/extension-manager.js'
 import type { HookContext } from './extensions/types.js'
@@ -54,11 +54,13 @@ export class FormdownGenerator {
     }
 
     /**
-     * Render one attribute as name="value". The value is HTML-escaped; a name that is
-     * not a valid HTML attribute name is dropped rather than written into the markup.
+     * Render one attribute: name="value" with the value HTML-escaped, the bare name for `true`, nothing for `false`.
+     * Every attribute an author writes goes through here. A name HTML does not allow is dropped, never written into
+     * the markup.
      */
     private renderAttribute(key: string, value: unknown): string {
-        if (!/^[^\s"'>/=\u0000-\u001F]+$/.test(key)) return ''
+        if (value === false || !isAttributeName(key)) return ''
+        if (value === true) return key
         return `${key.toLowerCase() === 'style' ? this.styleAttribute : key}="${escapeHtml(String(value))}"`
     }
 
@@ -450,12 +452,7 @@ ${fieldHTML}
         }
 
         const attrString = Object.entries(commonAttrs)
-            .map(([key, value]) => {
-                if (typeof value === 'boolean') {
-                    return value ? key : ''
-                }
-                return this.renderAttribute(key, value)
-            })
+            .map(([key, value]) => this.renderAttribute(key, value))
             .filter(Boolean)
             .join(' ')
 
@@ -555,12 +552,7 @@ ${fieldHTML}
         }
 
         const attrString = Object.entries(commonAttrs)
-            .map(([key, value]) => {
-                if (typeof value === 'boolean') {
-                    return value ? key : ''
-                }
-                return this.renderAttribute(key, value)
-            })
+            .map(([key, value]) => this.renderAttribute(key, value))
             .filter(Boolean)
             .join(' ')
 
@@ -643,7 +635,7 @@ ${fieldHTML}
                 }
                 // Support custom CSS properties on fields
                 Object.entries(field.attributes).forEach(([key, value]) => {
-                    if (key.startsWith('--')) {
+                    if (key.startsWith('--') && isAttributeName(key)) {
                         styleProps.push(`${key}: ${escapeHtml(String(value))}`)
                     }
                 })
@@ -761,12 +753,7 @@ ${radioInputsHTML}${unlistedRadiosHTML}${otherRadioHTML}
                     delete checkboxAttrs.form  // We'll add manually to avoid duplication
                     
                     const checkboxAttrString = Object.entries(checkboxAttrs)
-                        .map(([key, value]) => {
-                            if (typeof value === 'boolean') {
-                                return value ? key : ''
-                            }
-                            return this.renderAttribute(key, value)
-                        })
+                        .map(([key, value]) => this.renderAttribute(key, value))
                         .filter(Boolean)
                         .join(' ')
                     
@@ -882,12 +869,7 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
                 const submitFormAttr = formId ? ` form="${escapeHtml(formId)}"` : ''
                 const submitButtonAttrs = Object.entries(attributes || {})
                     .filter(([key]) => !['form'].includes(key)) // exclude form attr as it's handled separately
-                    .map(([key, value]) => {
-                        if (typeof value === 'boolean') {
-                            return value ? key : ''
-                        }
-                        return this.renderAttribute(key, value)
-                    })
+                    .map(([key, value]) => this.renderAttribute(key, value))
                     .filter(Boolean)
                     .join(' ')
                 const submitAttrString = submitButtonAttrs ? ` ${submitButtonAttrs}` : ''
@@ -897,12 +879,7 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
                 const resetFormAttr = formId ? ` form="${escapeHtml(formId)}"` : ''
                 const resetButtonAttrs = Object.entries(attributes || {})
                     .filter(([key]) => !['form'].includes(key))
-                    .map(([key, value]) => {
-                        if (typeof value === 'boolean') {
-                            return value ? key : ''
-                        }
-                        return this.renderAttribute(key, value)
-                    })
+                    .map(([key, value]) => this.renderAttribute(key, value))
                     .filter(Boolean)
                     .join(' ')
                 const resetAttrString = resetButtonAttrs ? ` ${resetButtonAttrs}` : ''
@@ -914,12 +891,7 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
                 const buttonFormAttr = formId ? ` form="${escapeHtml(formId)}"` : ''
                 const buttonAttrs = Object.entries(attributes || {})
                     .filter(([key]) => !['form', 'type'].includes(key))
-                    .map(([key, value]) => {
-                        if (typeof value === 'boolean') {
-                            return value ? key : ''
-                        }
-                        return this.renderAttribute(key, value)
-                    })
+                    .map(([key, value]) => this.renderAttribute(key, value))
                     .filter(Boolean)
                     .join(' ')
                 const buttonAttrString = buttonAttrs ? ` ${buttonAttrs}` : ''
@@ -932,12 +904,7 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
                 const imageFormAttr = formId ? ` form="${escapeHtml(formId)}"` : ''
                 const imageAttrs = Object.entries(attributes || {})
                     .filter(([key]) => !['form', 'src', 'alt', 'type'].includes(key))
-                    .map(([key, value]) => {
-                        if (typeof value === 'boolean') {
-                            return value ? key : ''
-                        }
-                        return this.renderAttribute(key, value)
-                    })
+                    .map(([key, value]) => this.renderAttribute(key, value))
                     .filter(Boolean)
                     .join(' ')
                 const imageAttrString = imageAttrs ? ` ${imageAttrs}` : ''
@@ -968,7 +935,7 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
         // Process form attributes
         Object.entries(form.attributes).forEach(([key, value]) => {
             if (typeof value === 'boolean') {
-                if (value) otherAttrs.push(key)
+                otherAttrs.push(this.renderAttribute(key, value))
                 return
             }
 
@@ -981,7 +948,7 @@ ${checkboxInputsHTML}${unlistedCheckboxesHTML}${otherCheckboxHTML}
                 styleProps.push(`--formdown-columns: ${escapeHtml(String(value))}`)
             } else if (key === 'gap') {
                 styleProps.push(`--formdown-gap: ${escapeHtml(String(value))}`)
-            } else if (key.startsWith('--')) {
+            } else if (key.startsWith('--') && isAttributeName(key)) {
                 // Allow custom CSS properties
                 styleProps.push(`${key}: ${escapeHtml(String(value))}`)
             } else {

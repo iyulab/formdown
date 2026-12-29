@@ -9,7 +9,7 @@
 import type { ConditionalAttributes } from './types.js'
 
 /** A field name: a Unicode letter or underscore, then letters, digits or underscores. */
-export const NAME = String.raw`[\p{L}_][\p{L}\p{N}_]*`
+export const NAME = String.raw`(?!__proto__(?![\p{L}\p{N}_]))[\p{L}_][\p{L}\p{N}_]*`
 
 /**
  * What a relation names (`-> Target`): the host's own identifier for a kind of record, so wider than a field
@@ -48,6 +48,26 @@ export function defaultLabel(name: string): string {
     if (name.includes('_')) return name.split('_').map(capitalize).join(' ')
     if (/[a-z][A-Z]/.test(name)) return name.replace(/([a-z])([A-Z])/g, '$1 $2').split(' ').map(capitalize).join(' ')
     return capitalize(name)
+}
+
+/**
+ * Whether an attribute's name can be written into HTML: what HTML allows, without the `<` it reads as a mistake. A custom
+ * property (`--tone`) is written into a style, so it is letters, digits, `-` and `_`.
+ */
+export function isAttributeName(name: string): boolean {
+    return name.startsWith('--')
+        ? /^--[\p{L}\p{N}_-]+$/u.test(name)
+        : /^[^\s"'<>/=\u0000-\u001F\u007F-\u009F]+$/.test(name)
+}
+
+/** Whether `object` itself has `name` — not one every object inherits, such as `constructor`. */
+export function hasOwn(object: object, name: string): boolean {
+    return Object.prototype.hasOwnProperty.call(object, name)
+}
+
+/** The value `data` itself holds under `name`. */
+export function ownValue(data: Record<string, unknown>, name: string): unknown {
+    return hasOwn(data, name) ? data[name] : undefined
 }
 
 /** True when `name` is a valid field name. */

@@ -7,6 +7,7 @@
 import { conditionState } from './conditions.js'
 import { constraintErrors, type ConstraintField, type ValidationMessages } from './constraints.js'
 import { getDefaultExtensionManager } from './extensions/extension-manager.js'
+import { ownValue } from './grammar.js'
 import type { ConditionalAttributes, FieldError, ValidationResult } from './types.js'
 
 export interface BasicFieldSchema extends ConstraintField {
@@ -47,12 +48,13 @@ export function validateForm(
         const state = conditionState(fieldSchema.conditions, data)
         // A field that cannot be filled in right now is not asked for.
         if (!state.visible || !state.enabled) return
-        errors.push(...validateField(data[fieldName], {
+        const value = ownValue(data, fieldName)
+        errors.push(...validateField(value, {
             ...fieldSchema,
             name: fieldName,
             required: fieldSchema.required || state.required,
         }, options))
-        for (const message of getDefaultExtensionManager().getFieldTypeRegistry().validate(data[fieldName], { ...fieldSchema, name: fieldName })) {
+        for (const message of getDefaultExtensionManager().getFieldTypeRegistry().validate(value, { ...fieldSchema, name: fieldName })) {
             errors.push({ field: fieldName, message })
         }
     })

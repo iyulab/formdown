@@ -1,5 +1,6 @@
 import type { FormDownSchema, FieldError } from './types.js'
 import { defaultValue } from './schema.js'
+import { hasOwn, ownValue } from './grammar.js'
 import { validateField, validateForm, type ValidateOptions } from './validate.js'
 
 type ChangeListener = (data: Record<string, any>) => void
@@ -32,7 +33,7 @@ export class FormDataBinding {
   set(field: string, value: any): void {
     if (this.isUpdating) return
 
-    const oldValue = this.data[field]
+    const oldValue = ownValue(this.data, field)
     if (oldValue === value) return // No change
 
     this.data[field] = value
@@ -46,7 +47,7 @@ export class FormDataBinding {
    */
   get(field: string): any {
     // Priority: current data > schema default > undefined
-    if (field in this.data) {
+    if (hasOwn(this.data, field)) {
       return this.data[field]
     }
 
@@ -86,7 +87,7 @@ export class FormDataBinding {
 
       Object.entries(defaults).forEach(([field, value]) => {
         if (options.override || !this.hasExplicitValue(field)) {
-          const oldValue = this.data[field]
+          const oldValue = ownValue(this.data, field)
           if (oldValue !== value) {
             this.data[field] = value
             changedFields.push({ field, value })
@@ -227,7 +228,7 @@ export class FormDataBinding {
    * Clear a specific field (removes it from data, falling back to schema default)
    */
   clear(field: string): void {
-    if (field in this.data) {
+    if (hasOwn(this.data, field)) {
       delete this.data[field]
       const newValue = this.get(field) // This will get schema default or undefined
       this.notifyFieldChange(field, newValue)
@@ -239,7 +240,7 @@ export class FormDataBinding {
    * Check if a field has been explicitly set (vs just having a schema default)
    */
   hasExplicitValue(field: string): boolean {
-    return field in this.data
+    return hasOwn(this.data, field)
   }
 
   /**
@@ -265,7 +266,7 @@ export class FormDataBinding {
       const changedFields: Array<{ field: string; value: any }> = []
 
       Object.entries(newData).forEach(([field, value]) => {
-        const oldValue = this.data[field]
+        const oldValue = ownValue(this.data, field)
         if (oldValue !== value) {
           this.data[field] = value
           changedFields.push({ field, value })
@@ -292,7 +293,7 @@ export class FormDataBinding {
 
     // Only initialize fields that don't already have values
     Object.entries(this.schema).forEach(([fieldName, fieldSchema]) => {
-      if (fieldSchema.value !== undefined && !(fieldName in this.data)) {
+      if (fieldSchema.value !== undefined && !hasOwn(this.data, fieldName)) {
         // Don't use set() here to avoid events during initialization
         this.data[fieldName] = defaultValue(fieldSchema)
       }

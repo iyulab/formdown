@@ -2,6 +2,17 @@
 
 All notable changes to the `@formdown/*` packages. The packages share one version.
 
+## 0.32.1
+
+### Security
+
+- **A form someone else wrote could run a script through the name of an attribute, also with `html: 'escape'`.** Values were escaped, but an attribute written without a value put its name into the HTML as it stood. A name HTML does not allow is now left out of the form, in either mode, and reported as the new diagnostic `invalid-attribute-name`. The name of a custom property (`--tone`) is letters, digits, `-` and `_`. Every earlier version is affected: update if your page draws forms other people write.
+
+### Fixed
+
+- A required field named like something every object has (`constructor`, `toString`) passed validation while empty, and a condition or a `compute` naming one read that instead of the form's data.
+- A field named `__proto__` disappeared from the schema without a word. It is now reported as `invalid-field-name`, since no form data can hold a value under it.
+
 ## 0.32.0
 
 ### Added

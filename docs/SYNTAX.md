@@ -1010,7 +1010,7 @@ Attributes go inside the brackets as `key="value"`, `key='value'`, `key=value` o
 - **Escapes** inside quotes: `\"` (or `\'` in single quotes) is a quote and `\\` is a backslash. Any other backslash is kept, so `pattern="\d{5}"` is the regular expression `\d{5}`.
 - A quoted value may contain `]`: `placeholder="a ] b"`.
 - A quoted value cannot span lines. Put multi-line values in [front matter](#front-matter).
-- Attribute names may contain any characters except whitespace, quotes and `=` (`data-x`, `x:note`, `data.v`). Values are HTML-escaped when rendered.
+- Attribute names are the names HTML allows (`data-x`, `x:note`, `data.v`): no whitespace, quotes, `=`, `/`, `<`, `>` or control characters. The name of a custom property (`--tone`) is letters, digits, `-` and `_`. An attribute with another name is left out of the form and reported. Values are HTML-escaped when rendered.
 
 | Diagnostic | Meaning |
 |---|---|
@@ -1060,11 +1060,12 @@ const { forms, diagnostics } = parseFormdown('@1st: [text]\n\n___@a and ___@a')
 
 | Code | Severity | Meaning |
 |---|---|---|
-| `invalid-field-name` | error | Field syntax whose name is not a valid name, e.g. `@1st: [text]`. The field is not created |
+| `invalid-field-name` | error | Field syntax whose name is not a valid name, e.g. `@1st: [text]`, or is `__proto__`, which no form data can hold. The field is not created |
 | `unterminated-attributes` | error | A field opens `[` without a closing `]` on the same line |
 | `unterminated-quoted-value` | error | A quoted attribute value is not closed on the same line |
 | `unrecognized-field` | warning | A line shaped like a block field that is not read as one, so it shows as text: a shape the parser does not read (`@size: zz[]`), or a type and attributes written without their brackets (`@due: date`, `@kind: select options="a,b"`). The message says how to write it, and `fix` holds that text to put in place of `span` (`@due: [date]`, `@browser{Chrome,Firefox}: r[]`) |
 | `text-after-field` | warning | Text follows the closing bracket of a block field. It belongs to no field and is not shown: write it as the field's label (`@terms(I agree): [checkbox]`), and write each field on its own line — `fix` puts a second field on the next one. A note that starts with `//` or `#` is not reported |
+| `invalid-attribute-name` | warning | An attribute's name holds a character HTML does not allow in one, such as `/` or `>`. The attribute is left out of the form |
 | `duplicate-field-name` | warning | A name is used by more than one field. All occurrences are kept; each one after the first is reported, with `field` and its `span` |
 | `invalid-condition` | warning | A conditional attribute (`visible-if`, `hidden-if`, `enabled-if`, `disabled-if`, `required-if`) whose value is not a condition, e.g. `visible-if="a == 1"`. The field is kept without that condition |
 | `condition-unknown-field` | warning | A condition names a field the form does not have, so it never holds (or, negated, always does) |

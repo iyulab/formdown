@@ -21,7 +21,8 @@
                 "\\.(css|less|scss)$": "identity-obj-proxy",
                 "^lit$": "<rootDir>/__tests__/mocks/lit.js",
                 "^lit/decorators.js$": "<rootDir>/__tests__/mocks/lit-decorators.js",
-                "^@formdown/core$": "<rootDir>/__tests__/mocks/formdown-core.js"
+                "^@formdown/core$": "<rootDir>/__tests__/mocks/formdown-core.js",
+                "^\\./(grammar|types)\\.js$": "<rootDir>/../formdown-core/src/$1.ts"
             },
             "transform": {
                 "^.+\\.[jt]s$": [

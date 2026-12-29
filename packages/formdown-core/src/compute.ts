@@ -1,4 +1,4 @@
-import { NAME, pattern } from './grammar.js'
+import { NAME, ownValue, pattern } from './grammar.js'
 
 /**
  * A value worked out from other fields' numbers — `compute="quantity * price"`: what it reads, and how to work it
@@ -104,7 +104,7 @@ function evaluate(node: Node, data: Record<string, unknown>): number | undefined
         case 'number':
             return node.value
         case 'field':
-            return numberOf(data[node.name])
+            return numberOf(ownValue(data, node.name))
         case 'negate': {
             const value = evaluate(node.operand, data)
             return value === undefined ? undefined : -value

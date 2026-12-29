@@ -1,6 +1,6 @@
 import { Field, FieldRelation, FormdownContent, FormdownOptions, FormDeclaration, DatalistDeclaration, GroupDeclaration, FieldCondition, ConditionalAttributes, Diagnostic, FrontMatter, SourceSpan } from './types'
 import { liftSuggestions } from './suggest.js'
-import { NAME, TARGET, LABEL, LABEL_SPAN, ATTRIBUTES, CONDITIONAL_ATTRIBUTES, defaultLabel, isValidName, pattern, tokenizeAttributes, attributeValue, quoteAttributeValue, scanAttributes } from './grammar.js'
+import { NAME, TARGET, LABEL, LABEL_SPAN, ATTRIBUTES, CONDITIONAL_ATTRIBUTES, defaultLabel, hasOwn, isAttributeName, isValidName, pattern, tokenizeAttributes, attributeValue, quoteAttributeValue, scanAttributes } from './grammar.js'
 import { findFrontMatter, FenceTracker, maskCodeSpans } from './source.js'
 
 const TYPE_MARKER = String.raw`(?:dt|d|[#@%&t?TrscRFCMW$])`
@@ -114,6 +114,7 @@ export class FormdownParser {
         this.reportConditions(fields)
         this.reportComputations(fields)
         this.reportSwitches(fields)
+        for (const field of fields) this.reportAttributeNames(field.attributes, { field: field.name, ...(field.span && { span: field.span }) })
 
         const result: FormdownContent = {
             markdown: this.options.preserveMarkdown ? extracted.cleanedMarkdown : '',
@@ -159,6 +160,7 @@ export class FormdownParser {
             const formDeclaration = this.parseFormDeclaration(line)
             if (formDeclaration) {
                 this.formDeclarations.push(formDeclaration)
+                this.reportAttributeNames(formDeclaration.attributes, { span: this.spanAt(line.search(/\S/), line.trim().length) })
                 this.currentFormId = formDeclaration.id
                 // Remove @form declaration from markdown
                 cleanedLines.push('')
@@ -815,7 +817,7 @@ export class FormdownParser {
                         }
                     }
                 }
-            } else if (key in CONDITIONAL_ATTRIBUTES && hasValue) {
+            } else if (hasOwn(CONDITIONAL_ATTRIBUTES, key) && hasValue) {
                 const condition = this.parseCondition(text)
                 if (condition) {
                     field.conditions = { ...field.conditions, [CONDITIONAL_ATTRIBUTES[key]]: condition }
@@ -836,6 +838,19 @@ export class FormdownParser {
     private spanAt(column: number, length: number): SourceSpan {
         const start = (this.lineStarts[this.currentLine] ?? 0) + column
         return { start, end: start + length, line: this.currentLine + 1, column: column + 1 }
+    }
+
+    /** An attribute whose name HTML does not allow is left out of the form. */
+    private reportAttributeNames(attributes: Record<string, unknown> | undefined, where: Pick<Diagnostic, 'field' | 'span'>): void {
+        for (const name of Object.keys(attributes ?? {})) {
+            if (isAttributeName(name)) continue
+            this.diagnostics.push({
+                code: 'invalid-attribute-name',
+                message: `${JSON.stringify(name)} cannot be the name of an attribute, so it is left out of the form`,
+                severity: 'warning',
+                ...where,
+            })
+        }
     }
 
     /** Record a diagnostic about the whole of the line being parsed, `line` as written. */
@@ -881,7 +896,9 @@ export class FormdownParser {
         const column = line.indexOf(trimmed)
         if (!isValidName(candidate[1])) {
             this.report('invalid-field-name',
-                `"${candidate[1]}" is not a valid field name: names start with a letter or underscore`,
+                candidate[1] === '__proto__'
+                    ? '"__proto__" cannot be a field name: a value under it is not kept in the form\'s data'
+                    : `"${candidate[1]}" is not a valid field name: names start with a letter or underscore`,
                 column, candidate[0].length)
             return
         }

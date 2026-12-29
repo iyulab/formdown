@@ -1,3 +1,4 @@
+import { ownValue } from './grammar.js'
 import type { FormDownSchema } from './types.js'
 
 /**
@@ -9,7 +10,7 @@ export function typedData(data: Record<string, unknown>, schema: FormDownSchema)
     const typed: Record<string, unknown> = { ...data }
     for (const [name, field] of Object.entries(schema)) {
         if (field.type !== 'number' && field.type !== 'range') continue
-        const value = data[name]
+        const value = ownValue(data, name)
         if (typeof value !== 'string' || value.trim() === '') continue
         const number = Number(value.trim())
         if (Number.isFinite(number)) typed[name] = number

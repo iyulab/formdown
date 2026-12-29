@@ -1,3 +1,4 @@
+import { ownValue } from './grammar.js'
 import type { ConditionalAttributes, FieldCondition } from './types.js'
 
 /** How a field's conditions leave it for the form's current values. */
@@ -26,7 +27,7 @@ function isSet(value: unknown): boolean {
  * one of its values is it; `!=` is its negation; `truthy`/`falsy` ask whether the field is set.
  */
 export function conditionHolds(condition: FieldCondition, data: Record<string, unknown>): boolean {
-    const value = data[condition.field]
+    const value = ownValue(data, condition.field)
     switch (condition.operator) {
         case '=':
             return Array.isArray(value) ? value.map(String).includes(condition.value ?? '') : isSet(value) && String(value) === condition.value
