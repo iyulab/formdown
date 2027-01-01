@@ -7,6 +7,7 @@ All notable changes to the `@formdown/*` packages. The packages share one versio
 ### Fixed
 
 - A form with very many fields took time that grew with the square of their number, so a short text of `___@` repeated kept a page or a server busy for seconds (32,000 characters: 6 s). It now grows with the length of the text (0.3 s). The same for many lines that start with `|` and are no table.
+- **`validateForm` took a list or an object in a field that holds one value**, for data that did not come from the form (an API, a file, a language model). `['a']` passed as a number, a text and a choice, and a `min` read it as 0. A number, email, URL, phone or date field now says its own sentence, and the others say the new rule `single` («Please enter a single value»; `messages` takes it). A checkbox group, a file field and a `select` with `multiple` take a list as before, and an empty list still counts as no value.
 
 ## 0.32.1
 

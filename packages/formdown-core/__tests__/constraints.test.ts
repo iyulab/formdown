@@ -37,6 +37,35 @@ describe('validateForm checks what each field declares', () => {
         expect(errors({ title: 'abc', n: 0 })).toEqual([])
     })
 
+    it('refuses a list or an object in a field that holds one value', () => {
+        const typed = getSchema(`@n: [number]
+@q: [number min=1]
+@t: [text]
+@d: [date]
+@w: [time]
+@r: [radio options="a,b"]
+@s: [select options="a,b"]`)
+        const said = (value: unknown) => Object.fromEntries(Object.keys(typed).map((name) =>
+            [name, validateForm({ [name]: value }, typed).errors.map((e) => e.message)]))
+        const one = ['Please enter a single value'], number = ['Please enter a valid number'], date = ['Please enter a valid date']
+        for (const value of [['a'], [5], ['a', 'b'], {}, { a: 1 }]) {
+            expect(said(value)).toEqual({ n: number, q: number, t: one, d: date, w: one, r: one, s: one })
+        }
+        expect(validateForm({ t: ['a'] }, typed, { messages: ko }).errors).toEqual([{ field: 't', message: ko.single }])
+    })
+
+    it('takes a list where a field holds one, and an empty list as no value', () => {
+        const lists = getSchema(`@c: [checkbox options="a,b"]
+@m: [select multiple options="a,b"]
+@f: [file multiple]
+@t: [text]
+@r: [text required]`)
+        expect(validateForm({ c: ['a', 'b'], m: ['a', 'b'], f: [{ name: 'a.pdf' }], t: [], r: 'x' }, lists).errors).toEqual([])
+        expect(validateForm({ r: [] }, lists).errors.map((e) => e.field)).toEqual(['r'])
+        // A number in a text field is one value.
+        expect(validateForm({ r: 5 }, lists).errors).toEqual([])
+    })
+
     it('says a value that is not a number only that', () => {
         expect(errors({ title: 'abc', n: 'twelve' })).toEqual([{ field: 'n', message: 'Please enter a valid number' }])
     })
