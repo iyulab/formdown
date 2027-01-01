@@ -23,6 +23,7 @@ export type ValidationRule =
     | 'dateMax'
     | 'pattern'
     | 'option'
+    | 'single'
 
 /**
  * The sentence for each rule. `{label}` is the field's label (its name when it has none), `{min}` and
@@ -46,6 +47,7 @@ export const defaultValidationMessages: Readonly<ValidationMessages> = Object.fr
     dateMax: 'Date must be on or before {max}',
     pattern: 'Value does not match required format',
     option: 'Please choose one of the offered options',
+    single: 'Please enter a single value',
 })
 
 /** What a field declares about the values it takes — the shape `getSchema()` gives each field. */
@@ -65,6 +67,8 @@ export interface ConstraintField {
     /** The choices it offers, and whether it takes another value besides; see {@link unofferedValues}. */
     options?: FieldOption[]
     allowOther?: boolean
+    /** Its other HTML attributes: a `select` with `multiple` takes a list. */
+    htmlAttributes?: Record<string, unknown>
 }
 
 /** A broken rule: which one, and the sentence that says so. */
@@ -76,6 +80,19 @@ export interface ConstraintError {
 const emailForm = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const telForm = /^[\d\s\-+()]+$/
 const dateForm = /^\d{4}-\d{2}-\d{2}$/
+
+/** The field types whose value is one piece of text, or one number. A `checkbox` and a `file` field may hold a list. */
+const oneValueTypes: ReadonlySet<string> = new Set([
+    'text', 'textarea', 'password', 'search', 'hidden', 'email', 'url', 'tel', 'number', 'range',
+    'date', 'time', 'datetime-local', 'month', 'week', 'color', 'radio', 'select',
+])
+
+/** Whether `value` is a list or an object in a field that takes one value — data that did not come from the form. */
+function isNotOneValue(value: unknown, field: ConstraintField): boolean {
+    if (typeof value !== 'object' || value === null || value instanceof Date) return false
+    if (!oneValueTypes.has(field.type ?? '')) return false
+    return !(field.type === 'select' && Array.isArray(value) && (field.htmlAttributes?.multiple ?? false) !== false)
+}
 
 /** Whether a value counts as not given: nothing, blank text, or no choice made. */
 export function isEmptyValue(value: unknown): boolean {
@@ -137,6 +154,13 @@ function brokenRules(value: unknown, field: ConstraintField, messages: Partial<V
 
     if (isEmptyValue(value)) {
         return field.required ? [{ rule: 'required', message: field.requiredMessage || say(table.required, field) }] : []
+    }
+
+    if (isNotOneValue(value, field)) {
+        const { type } = field
+        const own = type === 'number' || type === 'range' ? 'number'
+            : type === 'email' || type === 'url' || type === 'tel' || type === 'date' ? type : 'single'
+        return [broke(own)]
     }
 
     if (offeredOnly && unofferedValues(value, field).length > 0) return [broke('option')]
