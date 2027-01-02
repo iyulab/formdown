@@ -50,4 +50,13 @@ describe('condition diagnostics', () => {
     it('counts an inline field as a field a condition can name', () => {
         expect(diagnostics('Agree? ___@agree[checkbox]\n@why: [text visible-if="agree"]')).toEqual([])
     })
+
+    it('reports fields shown or hidden by each other once per circle, at the first of them', () => {
+        expect(diagnostics('@x: [text]\n@b: [text visible-if="c"]\n@c: [text hidden-if="d=1"]\n@d: [text visible-if="b"]')).toEqual([
+            { code: 'condition-cycle', severity: 'warning', field: 'b', line: 2 },
+        ])
+        expect(diagnostics('@a: [text visible-if="a=1"]').map((d) => d.code)).toEqual(['condition-cycle'])
+        // Requiring or enabling each other settles: only being shown is waited on.
+        expect(diagnostics('@a: [text required-if="b"]\n@b: [text required-if="a"]')).toEqual([])
+    })
 })

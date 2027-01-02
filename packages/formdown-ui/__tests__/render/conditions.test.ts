@@ -72,3 +72,13 @@ test('hiding a field keeps its value', async () => {
   expect(one(ui, '회사명').value).toBe('이유랩')
   expect(ui.data['회사명']).toBe('이유랩')
 })
+
+test('a field shown for the answer of a field that is hidden now goes with it', async () => {
+  const ui = await mount(`@type{개인,법인}: r[]
+@kind: [text visible-if="type=법인"]
+@detail: [text visible-if="kind"]`, { type: '법인', kind: '주식회사' })
+  expect(block(one(ui, 'detail')).hidden).toBe(false)
+  await set(ui, { ...ui.data, type: '개인' })
+  expect([block(one(ui, 'kind')).hidden, block(one(ui, 'detail')).hidden]).toEqual([true, true])
+  expect(ui.data.kind).toBe('주식회사')
+})

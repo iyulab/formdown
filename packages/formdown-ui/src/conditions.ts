@@ -1,4 +1,4 @@
-import { conditionState, type ConditionalAttributes } from '@formdown/core'
+import { conditionStates, type ConditionalAttributes } from '@formdown/core'
 import { customControlsIn, isCustomControl, setCustomControlState } from './custom-controls'
 
 /** What a field's schema says about it that conditions act on. */
@@ -32,9 +32,10 @@ export function applyConditions(
   schema: Record<string, ConditionalField>,
   data: Record<string, unknown>,
 ): void {
+  const states = conditionStates(schema, data)
   for (const [name, field] of Object.entries(schema)) {
     if (!field.conditions) continue
-    const state = conditionState(field.conditions, data)
+    const state = states[name]
     const elements = Array.from(container.querySelectorAll<HTMLElement>('input, select, textarea, [data-field-name]'))
       .concat(customControlsIn(container))
       .filter((el) => (el.getAttribute('name') ?? el.getAttribute('data-field-name')) === name)

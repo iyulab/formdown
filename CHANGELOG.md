@@ -4,6 +4,15 @@ All notable changes to the `@formdown/*` packages. The packages share one versio
 
 ## Unreleased
 
+### Added
+
+- A condition can give several values, separated by commas: `visible-if="status=Repairing,Repaired"` holds for either, `!=` for neither. `\,` is a comma in a value. A condition whose whole text is one value with a comma in it still holds for that value.
+- The diagnostic `condition-cycle` reports fields that are shown or hidden by each other in a circle.
+
+### Changed
+
+- **Conditions read a hidden field as blank.** A field shown for the answer of a field that is hidden now stayed on screen, and was asked for by `validateForm`, because the hidden field keeps its value. It is now hidden along with it, and `required-if`, `enabled-if` and `disabled-if` read the same. The data is left as it was. `conditionState`, which looks at one field alone, reads the data it is given: use `conditionStates` for a form.
+
 ### Fixed
 
 - `data` on `<formdown-ui>` left out the defaults the content writes until the reader edited the form, though the fields showed them. It now holds what the fields show.

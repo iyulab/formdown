@@ -46,6 +46,7 @@ import type { HookContext } from './extensions/types.js'
 import { escapeHtml } from './escape.js'
 import { parseOptionList, formatOptions } from './options.js'
 import { parseComputation } from './compute.js'
+import { visibilityOrder } from './conditions.js'
 
 // Private-use characters delimit inline field markers; they cannot collide with
 // anything markdown or HTML gives meaning to
@@ -1023,6 +1024,29 @@ export class FormdownParser {
                     ...(field.span && { span: field.span })
                 })
             }
+        }
+        this.reportConditionCycles(fields)
+    }
+
+    /** Fields shown or hidden by each other have no order to settle them in: reported once per circle, at its first field. */
+    private reportConditionCycles(fields: Field[]): void {
+        const byName = new Map(fields.map((field, at) => [field.name, { field, at }]))
+        for (const { names, cyclic } of visibilityOrder(new Map(fields.map(field => [field.name, field.conditions])))) {
+            if (!cyclic) continue
+            const members = new Set(names)
+            const first = names.map(name => byName.get(name)!).reduce((a, b) => (b.at < a.at ? b : a)).field
+            const own = first.conditions
+            const next = [own?.visibleIf?.field, own?.hiddenIf?.field].find(name => name !== undefined && members.has(name))!
+            this.diagnostics.push({
+                code: 'condition-cycle',
+                message: names.length === 1
+                    ? `"${first.name}" is shown or hidden by its own value`
+                    : `"${first.name}" is shown or hidden by "${next}", which depends on "${first.name}" in turn`,
+                severity: 'warning',
+                field: first.name,
+                related: next,
+                ...(first.span && { span: first.span })
+            })
         }
     }
 

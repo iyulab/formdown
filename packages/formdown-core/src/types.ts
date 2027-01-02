@@ -136,7 +136,7 @@ export interface Diagnostic {
     field?: string
     /**
      * Another name the problem involves, when it involves one: for `condition-unknown-field`, the name the
-     * condition gives that no field of the form has.
+     * condition gives that no field of the form has; for `condition-cycle`, the next field of the circle.
      */
     related?: string
     /**

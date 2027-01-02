@@ -4,7 +4,7 @@
  * For async and server-side validation, use ValidationManager.
  */
 
-import { conditionState } from './conditions.js'
+import { conditionStates } from './conditions.js'
 import { constraintErrors, type ConstraintField, type ValidationMessages } from './constraints.js'
 import { getDefaultExtensionManager } from './extensions/extension-manager.js'
 import { ownValue } from './grammar.js'
@@ -43,9 +43,10 @@ export function validateForm(
     options: ValidateOptions = {},
 ): ValidationResult {
     const errors: FieldError[] = []
+    const states = conditionStates(schema, data)
 
     Object.entries(schema).forEach(([fieldName, fieldSchema]) => {
-        const state = conditionState(fieldSchema.conditions, data)
+        const state = states[fieldName]
         // A field that cannot be filled in right now is not asked for.
         if (!state.visible || !state.enabled) return
         const value = ownValue(data, fieldName)

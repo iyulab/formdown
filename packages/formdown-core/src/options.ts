@@ -35,6 +35,11 @@ function unescape(text: string): string {
     return text.replace(/\\([\\,=])/g, '$1')
 }
 
+/** The comma-separated texts of `written`, trimmed and without blanks. A comma escaped as `\,` belongs to its text. */
+export function splitList(written: string): string[] {
+    return splitUnescaped(written, ',').map((text) => unescape(text.trim())).filter((text) => text !== '')
+}
+
 /**
  * Reads one written option: `value=Label` keeps a value apart from the text shown for it,
  * split at the first `=` that is not escaped (`\=`). Anything else — no `=`, or nothing on one

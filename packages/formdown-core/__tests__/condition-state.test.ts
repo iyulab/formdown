@@ -94,3 +94,65 @@ describe('conditionStates', () => {
         expect(form.getConditionStates().회사명.visible).toBe(false)
     })
 })
+
+describe('A condition giving several values', () => {
+    const shown = (value: unknown, condition = 'visible-if="status=1,2"') =>
+        conditionStates(getSchema(`@status: [text]\n@x: [text ${condition}]`), { status: value }).x.visible
+
+    it('holds for any of them with =, and for none of them with !=', () => {
+        expect(['1', '2', '3', '', undefined, ['3', '2'], ['3']].map((v) => shown(v))).toEqual([true, true, false, false, false, true, false])
+        expect(['1', '2', '3', undefined].map((v) => shown(v, 'visible-if="status!=1, 2"'))).toEqual([false, false, true, true])
+    })
+
+    it('keeps a value with a comma in it, escaped or written whole', () => {
+        expect(shown('a,b', 'visible-if="status=a\\,b"')).toBe(true)
+        expect(shown('a', 'visible-if="status=a\\,b"')).toBe(false)
+        expect(shown('1,2')).toBe(true)
+    })
+})
+
+describe('conditionStates over a whole form', () => {
+    const visible = (source: string, data: Record<string, unknown>) =>
+        Object.entries(conditionStates(getSchema(source), data)).filter(([, s]) => s.visible).map(([name]) => name)
+
+    const chain = '@c: [text visible-if="b"]\n@b: [text visible-if="a=yes"]\n@a: [text]\n@d: [text hidden-if="b"]\n@e: [text required-if="b"]'
+
+    it('reads a hidden field as blank, in whatever order the fields are written', () => {
+        expect(visible(chain, { a: 'yes', b: 'kept', c: 'kept' })).toEqual(['c', 'b', 'a', 'e'])
+        expect(visible(chain, { a: 'no', b: 'kept', c: 'kept' })).toEqual(['a', 'd', 'e'])
+        const required = (a: string) => conditionStates(getSchema(chain), { a, b: 'kept' }).e.required
+        expect([required('yes'), required('no')]).toEqual([true, false])
+    })
+
+    it('leaves the data as it was, and reads a disabled field as it is', () => {
+        const data = { a: 'no', b: 'kept' }
+        conditionStates(getSchema(chain), data)
+        expect(data).toEqual({ a: 'no', b: 'kept' })
+        expect(visible('@a: [text]\n@b: [text enabled-if="a"]\n@c: [text visible-if="b"]', { b: 'kept' })).toEqual(['a', 'b', 'c'])
+    })
+
+    it('reads fields that hide each other as they are, and what follows from the result', () => {
+        const circle = '@a: [text visible-if="b"]\n@b: [text hidden-if="a"]\n@c: [text visible-if="b"]'
+        expect(visible(circle, { a: '1', b: '1', c: '1' })).toEqual(['a'])
+        expect(visible('@a: [text hidden-if="a=x"]', { a: 'x' })).toEqual([])
+    })
+
+    it('validates by the same rule', () => {
+        const schema = getSchema('@a: [text]\n@b: [text visible-if="a"]\n@c: [text visible-if="b" required]')
+        expect(validateForm({ b: 'kept' }, schema).isValid).toBe(true)
+        expect(validateForm({ a: '1', b: 'kept' }, schema).errors.map((e) => e.field)).toEqual(['c'])
+    })
+
+    it('settles a very long chain in one pass', () => {
+        const count = 20_000
+        const schema = Object.fromEntries(Array.from({ length: count }, (_, i) => [`f${i}`, {
+            conditions: i < count - 1 ? { visibleIf: { field: `f${i + 1}`, operator: 'truthy' as const } } : undefined,
+        }]))
+        const data = Object.fromEntries(Object.keys(schema).map((name) => [name, '1']))
+        const start = performance.now()
+        expect(Object.values(conditionStates(schema, data)).every((s) => s.visible)).toBe(true)
+        delete data[`f${count - 1}`]
+        expect(Object.values(conditionStates(schema, data)).filter((s) => s.visible)).toHaveLength(1)
+        expect(performance.now() - start).toBeLessThan(3000)
+    })
+})

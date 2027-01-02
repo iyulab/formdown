@@ -190,6 +190,12 @@ FormDown supports conditional field visibility and behavior based on other field
 @notes: [textarea visible-if="status!=Active"]
 ```
 
+**Several values,** separated by commas as options are: `=` holds for any of them, `!=` for none of them. A comma that belongs to a value is written `\,`.
+```formdown
+@status{Received,Repairing,Repaired,Returned}: s[]
+@repair_notes: [textarea visible-if="status=Repairing,Repaired"]
+```
+
 **Truthy check (checkbox/boolean):**
 ```formdown
 @has_coupon: c[]
@@ -234,7 +240,7 @@ FormDown supports conditional field visibility and behavior based on other field
 
 ### At runtime
 
-`<formdown-ui>` applies the conditions as values change: a field whose `visible-if` does not hold (or whose `hidden-if` does) is hidden with its label; `enabled-if`/`disabled-if` enable and disable it; `required-if` makes it required while it can be filled in. **A hidden or disabled field keeps its value** — hiding is not clearing; whoever holds the data decides. `validateForm` follows the same rules: it asks for a field `required-if` makes required, and does not ask for one its conditions hide or disable. `conditionState(conditions, data)` from `@formdown/core` answers the same for any other host. To store a filled form, read how each field stood beside its data: `getConditionStates()` on `<formdown-ui>` (or `conditionStates(schema, data)` from `@formdown/core`) gives `{ visible, enabled, required }` for every field by name, so a field hidden by a condition can be told from one left blank, and a value kept in a field that is hidden now from an answer.
+`<formdown-ui>` applies the conditions as values change: a field whose `visible-if` does not hold (or whose `hidden-if` does) is hidden with its label; `enabled-if`/`disabled-if` enable and disable it; `required-if` makes it required while it can be filled in. **A hidden or disabled field keeps its value** — hiding is not clearing; whoever holds the data decides. Other conditions read a hidden field as blank, though: with `@detail: [text visible-if="kind"]`, `detail` is hidden along with `kind`, whatever `kind` keeps. A disabled field is read as it is. `validateForm` follows the same rules: it asks for a field `required-if` makes required, and does not ask for one its conditions hide or disable. To store a filled form, read how each field stood beside its data: `getConditionStates()` on `<formdown-ui>` (or `conditionStates(schema, data)` from `@formdown/core`, for any other host) gives `{ visible, enabled, required }` for every field by name, so a field hidden by a condition can be told from one left blank, and a value kept in a field that is hidden now from an answer.
 
 A condition names a field the way a field is named, in any script: `visible-if="구분=법인"`.
 
@@ -1069,6 +1075,7 @@ const { forms, diagnostics } = parseFormdown('@1st: [text]\n\n___@a and ___@a')
 | `duplicate-field-name` | warning | A name is used by more than one field. All occurrences are kept; each one after the first is reported, with `field` and its `span` |
 | `invalid-condition` | warning | A conditional attribute (`visible-if`, `hidden-if`, `enabled-if`, `disabled-if`, `required-if`) whose value is not a condition, e.g. `visible-if="a == 1"`. The field is kept without that condition |
 | `condition-unknown-field` | warning | A condition names a field the form does not have, so it never holds (or, negated, always does) |
+| `condition-cycle` | warning | Fields are shown or hidden by each other in a circle (or one by its own value), so there is no order to settle them in. They read each other's values as they are, hidden or not. Reported once per circle, with the next field in `related` |
 | `front-matter-invalid-yaml` | error | The front matter is not valid YAML. `frontMatter.raw` keeps the text; `frontMatter.data` is empty |
 | `front-matter-not-mapping` | error | The front matter is valid YAML but not a mapping of keys to values |
 | `form-unknown` | warning | A field names a form (`form="…"`) that is not declared before it. The field belongs to the current form instead |
