@@ -2,6 +2,12 @@
 
 All notable changes to the `@formdown/*` packages. The packages share one version.
 
+## Unreleased
+
+### Fixed
+
+- A long `description` of a choice pushed the other choices out of a long select's list. The list now shows its first two lines; the whole is under the select once the value is chosen, with its line breaks kept (they were run together).
+
 ## 0.32.1
 
 ### Security

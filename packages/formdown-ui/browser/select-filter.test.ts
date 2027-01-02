@@ -55,6 +55,23 @@ describe('a long select narrowed by typing', () => {
     expect(list.contains(hit)).to.equal(true)
   })
 
+  it('shows the start of a long description in the list, and all of it under the select once chosen', async () => {
+    const ui = await mount(480)
+    const lines = Array.from({ length: 12 }, (_, i) => `${i + 1}. 이 항목에 들지 않는 것을 적은 줄입니다.`)
+    ui.choices = { shop: shops.map((shop) => ({ ...shop, description: lines.join('\n') })) }
+    await ui.updateComplete
+    const input = inside(ui, 'input[role="combobox"]') as HTMLInputElement
+    input.focus()
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    const options = ui.shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]')
+    const list = inside(ui, '[role="listbox"]').getBoundingClientRect()
+    expect(options[1].getBoundingClientRect().bottom).to.be.at.most(list.bottom)
+    options[1].click()
+    const chosen = inside(ui, '[part="chosen-description"]')
+    expect(chosen.innerText.split('\n')).to.deep.equal(lines)
+    expect(chosen.scrollHeight).to.be.at.most(chosen.clientHeight + 1)
+  })
+
   it('chooses with a click on an option, keeping focus in the input', async () => {
     const ui = await mount(480)
     const input = inside(ui, 'input[role="combobox"]') as HTMLInputElement

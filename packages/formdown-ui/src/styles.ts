@@ -238,7 +238,17 @@ export const formdownStyles = css`
     opacity: 0.75;
   }
 
+  /* A long one is cut in the list, so that the choices after it stay in sight; the whole is under the select once chosen. */
+  .formdown-select-filter-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
   .formdown-chosen-description {
+    white-space: pre-line;
     margin-top: 0.25rem;
     font-size: 0.8125rem;
     color: var(--formdown-text-secondary, #64748b);
