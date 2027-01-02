@@ -103,12 +103,18 @@ export class FormdownUI extends LitElement {
 
   // Method removed - HTML processing now handled by Core template system
 
-  // Reactive data source - this is the single source of truth
+  // What the host and the reader put in; the defaults the content writes are not in it.
   private _data: Record<string, any> = {}
 
+  /**
+   * The form's values by field name, as the fields show them: what the host and the reader put in, over the defaults
+   * the content writes. Setting it replaces what was put in; a field it leaves out shows its default again.
+   */
   @property({ type: Object })
-  get data() {
-    return this._data
+  get data(): Record<string, any> {
+    const defaults = Object.entries(this._schema ?? {}).filter(([, field]) => field.value !== undefined)
+    if (defaults.length === 0) return this._data
+    return { ...Object.fromEntries(defaults.map(([name, field]) => [name, defaultValue(field)])), ...this._data }
   }
 
   set data(newData: Record<string, any>) {
@@ -149,7 +155,7 @@ export class FormdownUI extends LitElement {
 
   // Public method to update single field
   updateField(fieldName: string, value: any) {
-    this.data = { ...this.data, [fieldName]: value }
+    this.data = { ...this._data, [fieldName]: value }
     // Sync with FormManager
     if (this.formManager && this._schema) {
       this.formManager.setFieldValue(fieldName, value)
@@ -394,8 +400,8 @@ export class FormdownUI extends LitElement {
       this.computed = computations(this._schema as Record<string, { compute?: string }>)
       
       // Sync data with FormManager
-      if (this.data && Object.keys(this.data).length > 0) {
-        this.formManager.updateData(this.data)
+      if (Object.keys(this._data).length > 0) {
+        this.formManager.updateData(this._data)
       }
       
       // Use new Core template rendering system
@@ -506,8 +512,8 @@ export class FormdownUI extends LitElement {
       this.fieldTypeSheet.set(fieldTypeStyles(this._schema))
       
       // Sync existing data with FormManager
-      if (this.data && Object.keys(this.data).length > 0) {
-        this.formManager.updateData(this.data)
+      if (Object.keys(this._data).length > 0) {
+        this.formManager.updateData(this._data)
       }
       
       const template = this.formManager.renderToTemplate({
@@ -639,7 +645,7 @@ export class FormdownUI extends LitElement {
         }
         return
       }
-      const held = this.shownData()[fieldName]
+      const held = this.data[fieldName]
       this.formManager.handleUIEvent(event, this.domBinder)
       const value = this.getFieldValueFromElement(element)
       // A field that leaves as it was — a blur, or the change event after the input that already
@@ -696,7 +702,7 @@ export class FormdownUI extends LitElement {
 
     // Delegate to FormManager
     this.formManager.setFieldValue(fieldName, value)
-    this.data = { ...this.data, [fieldName]: value, ...this.followComputed() }
+    this.data = { ...this._data, [fieldName]: value, ...this.followComputed() }
     this.emitFieldEvents(fieldName, value)
   }
 
@@ -707,16 +713,10 @@ export class FormdownUI extends LitElement {
     return worked
   }
 
-  /** What the fields show: the host's and the reader's values over the defaults the content writes. */
-  private shownData(): Record<string, any> {
-    const defaults = Object.entries(this._schema ?? {}).filter(([, field]) => field.value !== undefined)
-    return { ...Object.fromEntries(defaults.map(([name, field]) => [name, defaultValue(field)])), ...this.data }
-  }
-
   private syncUIFromData() {
     if (this._isUpdatingUI) return
 
-    const data = this.shownData()
+    const data = this.data
 
     this._isUpdatingUI = true
     try {
